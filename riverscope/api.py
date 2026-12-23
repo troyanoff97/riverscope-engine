@@ -89,10 +89,16 @@ def hand(hand_id: str):
     raise HTTPException(404, "Hand missing from the local archive")
 
 
+def round_terms(q):
+    q = q.casefold().replace("мираж", "mirage").replace("один против троих", "1v3")
+    return re.sub(r"\b1\s*(?:против|vs?\.?)\s*([1-5])\b", r"1v\1", q)
+
+
 @app.get("/api/rounds")
 def rounds(
     q: str = Query("Mirage 1v3", min_length=1, max_length=100), limit: int = Query(4, ge=1, le=10)
 ):
+    q = round_terms(q)
     with reader():
         if (DATA / "cs2/index.parquet").exists():
             return cs2.search_rounds(DATA / "cs2", q, limit)
@@ -100,12 +106,16 @@ def rounds(
 
 
 def preview_rounds(q, limit):
-    key = q.strip().lower().removesuffix("1v3").strip()
+    key = re.sub(r"\b1v3\b", "", q).strip()
     return [x for x in export("cs2")["examples"] if key in ("", x["map"].lower(), x["id"])][:limit]
 
 
 def hand_docs(q, limit):
     data = export("poker")
+    # A room or player's name must never substitute for an absent tournament hand.
+    number = re.search(r"\b(?:hand|раздач[аиу]|wsop)\s*[№#-]?\s*(?!2023\b)(\d{1,6})\b", q)
+    if number:
+        q = f"wsop-{int(number[1])}"
     if INDEX.is_file():
         rows = poker.search(INDEX, q, limit)
         if rows:
@@ -120,8 +130,6 @@ def hand_docs(q, limit):
             )
         )
         if not (terms & tokens or "раст" in q and "rast" in terms):
-            continue
-        if re.search(r"\b(?:hand|раздач[аиу])\s*#?\d+", q) and str(h["number"]) not in tokens:
             continue
         text = f"{h['variant']}. Winner: {h['winner']}. Pot: {h['pot']:,} chips."
         if h.get("winning_low"):
@@ -157,7 +165,7 @@ def search(
     domain: Domain = "all",
     limit: int = Query(5, ge=1, le=20),
 ):
-    q = q.strip().casefold()
+    q = round_terms(q.strip())
     if len(q) < 2:
         raise HTTPException(422, "Please enter a longer query")
     with reader():
