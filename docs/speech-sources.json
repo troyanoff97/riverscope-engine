@@ -1,0 +1,46 @@
+{
+  "casino": {
+    "title": "Developing Games for the Casino/Gaming Industry",
+    "author": "Tim Stoddard",
+    "channel": "Electromagnetic Field 2018",
+    "source": "https://www.youtube.com/watch?v=k1LUixPsHJM",
+    "original": "https://media.ccc.de/v/emf2018-130-developing-games-for-the-casino-gaming-industry",
+    "audio": "https://cdn.media.ccc.de/events/emf/2018/mp3/emf2018-130-eng-Developing_Games_for_the_Casino_Gaming_Industry_mp3.mp3",
+    "sha256": "1910367799d213dbda388eadd16d0245b6990b28eca6698aa7d300a094cec941",
+    "language": "en",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "questions": {
+      "ru": [
+        "Что спикер сказал про игровые автоматы?",
+        "Какой язык программирования упомянул автор?"
+      ],
+      "en": [
+        "What did the speaker say about slot machines?",
+        "Which programming language did he mention?"
+      ]
+    }
+  },
+  "godot": {
+    "title": "One Does Not Simply Ship Web Games with Godot (Yet)",
+    "author": "Luca Leonardi",
+    "channel": "GodotFest 2025",
+    "source": "https://www.youtube.com/watch?v=aacG82v4yyI",
+    "original": "https://media.ccc.de/v/godotfest2025-one-does-not-simply-ship-web-games-with-godot-yet",
+    "audio": "https://cdn.media.ccc.de/events/godotfest/2025/mp3/godotfest-25-80-eng-One_Does_Not_Simply_Ship_Web_Games_with_Godot_Yet_mp3.mp3",
+    "sha256": "dc3d7849ea0b1eca4c1568455df27227d63ffeacf185f962d860c75a1095bc54",
+    "language": "en",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "questions": {
+      "ru": [
+        "Что говорили про память?",
+        "Какие проблемы возникли на iOS?"
+      ],
+      "en": [
+        "What did he say about memory?",
+        "What problems occurred on iOS?"
+      ]
+    }
+  }
+}

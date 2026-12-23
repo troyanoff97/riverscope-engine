@@ -1,0 +1,4 @@
+# Optional publishing/author worker only. PyAV 19 dropped metadata_errors.
+av==16.1.0
+faster-whisper==1.2.1
+ctranslate2==4.9.4
