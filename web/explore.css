@@ -326,6 +326,20 @@ tbody th small {
 .tile b {
   display: block;
   margin: 12px 16px;
+  overflow-wrap: anywhere;
+}
+.age-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 20px;
+}
+.age-prompt p {
+  margin: 0;
+  line-height: 1.6;
 }
 .tile small {
   color: var(--muted);
