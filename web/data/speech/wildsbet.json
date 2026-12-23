@@ -1,0 +1,63 @@
+{
+  "id": "wildsbet",
+  "title": "WildsBet · Slot & Casino Highlights",
+  "author": "WildsBet",
+  "channel": "WildsBet",
+  "channel_id": "UCaT8YfpIpSFKnQ4dGBaDnIw",
+  "source": "https://www.youtube.com/watch?v=JcPFo0ikwEY",
+  "license": "CC BY",
+  "license_url": "https://support.google.com/youtube/answer/2797468",
+  "kind": "observation",
+  "method": "manual",
+  "questions": {
+    "ru": [
+      "Когда сменилась игра?",
+      "Сколько вращений указано на экране Total Win?",
+      "Что дал бонус FS?",
+      "Когда начался эфир?"
+    ],
+    "en": [
+      "When did the game change?",
+      "How many free spins were played?",
+      "What did the FS bonus add?",
+      "When did the stream start?"
+    ]
+  },
+  "segments": [
+    {
+      "observed_at": "2026-12-23T14:57:25Z",
+      "text": "In Pray for Three, the Big Win counter shows 2254.76 while the animation is running.",
+      "translation": "В Pray for Three на счётчике Big Win видно 2254.76. Анимация ещё идёт."
+    },
+    {
+      "observed_at": "2026-12-23T14:57:33Z",
+      "text": "The Total Win screen in Pray for Three reports 10 free spins played and prompts the viewer to continue.",
+      "translation": "На экране Total Win в Pray for Three указано 10 бесплатных вращений. Внизу появилась надпись Click to Continue."
+    },
+    {
+      "observed_at": "2026-12-23T14:57:37Z",
+      "text": "Pray for Three is back on screen. The five reels show cups, snakes, hourglasses and playing card symbols.",
+      "translation": "Снова видно поле Pray for Three. На пяти барабанах видны кубки, змеи, песочные часы и карточные символы."
+    },
+    {
+      "observed_at": "2026-12-23T14:57:49Z",
+      "text": "The game changed from Pray for Three to Le Prechaun. A green landscape and a character in a top hat replaced the monochrome reels.",
+      "translation": "Сменилась игра. После Pray for Three появилась Le Prechaun. Вместо чёрно-белых барабанов видны зелёный пейзаж и персонаж в цилиндре."
+    },
+    {
+      "observed_at": "2026-12-23T14:57:53Z",
+      "text": "The Le Prechaun grid shows two FS shields, green hats and horseshoes.",
+      "translation": "На поле Le Prechaun видны два щита с буквами FS, зелёные шляпы и подковы."
+    },
+    {
+      "observed_at": "2026-12-23T14:57:57Z",
+      "text": "In Le Prechaun a group of tens lights up and the number 40.00 appears in the middle of the grid.",
+      "translation": "В Le Prechaun подсветились десятки. В центре поля появилось число 40.00."
+    },
+    {
+      "observed_at": "2026-12-23T14:58:03Z",
+      "text": "The FS bonus in Le Prechaun adds 5 extra free spins and 2 position multipliers.",
+      "translation": "Бонус FS в Le Prechaun дал 5 дополнительных бесплатных вращений и 2 множителя позиций."
+    }
+  ]
+}

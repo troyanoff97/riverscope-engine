@@ -5,7 +5,7 @@ import { poker, variantName } from './poker.js';
 import { cs2, casino, pipeline } from './explore.js';
 import { attribution, hostedEngine, localEngine } from './evidence.js';
 import { origin, streams } from './streams.js';
-import { speech, speechLabel } from './speech.js';
+import { speech, speechLabel, notesLabel } from './speech.js';
 
 const tabs = {
   poker: t('Покер', 'Poker'),
@@ -55,7 +55,8 @@ async function render() {
   dialog.close();
   const [key, id, topic] = location.hash.substring(1).split('/');
   const tab = key === 'speech' ? 'live' : Object.hasOwn(tabs, key) ? key : key === 'sources' ? 'sources' : 'poker';
-  document.title = 'RiverScope · ' + (key === 'speech' ? speechLabel : tabs[tab] || t('Источники', 'Sources'));
+  const heading = id === 'wildsbet' ? notesLabel : speechLabel;
+  document.title = 'RiverScope · ' + (key === 'speech' ? heading : tabs[tab] || t('Источники', 'Sources'));
   document.querySelectorAll('nav a').forEach((a) => {
     if (a.hash === '#' + tab) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -163,12 +164,14 @@ function sources() {
  <p>Когда вы задаёте вопрос модели на сайте, RiverScope отправляет его на свой сервер в Render. Модель работает там же. Приложение не записывает текст вопроса в журнал и не передаёт его сторонним API. В локальной версии вопросы обрабатываются на вашем компьютере. RiverScope не использует аналитические сервисы и файлы cookie для отслеживания. Хостинг обрабатывает технические данные запросов, в том числе IP-адреса. При просмотре превью в разделе «Эфиры» площадка может получить ваш IP-адрес. Ссылки открываются на сайтах площадок.</p>
  <p>В разделе <a class="source" href="#speech">«Речь с таймкодами»</a> представлены автоматические расшифровки открытых записей. Авторы и лицензии указаны у плеера. При воспроизведении браузер запрашивает аудио у media.ccc.de и его зеркал, которые могут получить ваш IP-адрес.</p>
  <p>После подтверждения возраста в <a class="source" href="#speech/wpt">архиве WPT · 18+</a> браузер запрашивает видео и обложку у Wikimedia Commons. Сервис может получить ваш IP-адрес. Автор записи «Incredibly Unbelievable Fold on the World Poker Tour» — World Poker Tour. Лицензия ${link('https://creativecommons.org/licenses/by/3.0/', 'CC BY 3.0')}. RiverScope добавил автоматическую расшифровку и перевод с правками.</p>
+ <p><a class="source" href="#speech/wildsbet">Заметки WildsBet · 18+</a> составлены вручную по кадрам эфира WildsBet на YouTube. Лицензия ${link('https://support.google.com/youtube/answer/2797468', 'CC BY')}. Время отмечено в UTC. Аудио и видео не загружаются.</p>
  <p>Для <a class="source" href="#speech/live">радио NOAA</a> сервер распознаёт синтезированную речь из радиопотока ${link('https://bemidjiwx.org/youtube-livestreams.php', 'Bemidji WX')}. Аудио не архивируется. YouTube служит для проверки статуса параллельной трансляции. Браузер запрашивает текст на сервере RiverScope.</p>
  <p>Используя функции YouTube, вы принимаете ${link('https://www.youtube.com/t/terms', 'условия YouTube')}. Подробнее о защите данных читайте в политиках ${link('https://policies.google.com/privacy', 'Google')} и ${link('https://kick.com/privacy-policy', 'Kick')}.</p>
  <p>Для исправления или удаления данных ${link('https://github.com/troyanoff97/riverscope-engine/issues', 'создайте обращение на GitHub')}. Не указывайте в нём личные данные.</p>`
      : `<h2>Privacy</h2><p>When you ask the model a question on the public site, RiverScope sends it to its server on Render. The model runs on that server. The app does not log question text or forward it to third-party APIs. The local edition processes questions on your computer. RiverScope uses no tracking cookies or analytics. The site host processes technical request data such as IP addresses. Opening Streams may load thumbnails from the original provider and send your IP address to that provider. External links take you to the platform’s own site.</p>
  <p><a class="source" href="#speech">Timestamped speech</a> uses automatic transcripts of openly licensed recordings. See the player for credits and licenses. During playback the browser requests audio from media.ccc.de and its mirrors, which may receive your IP address.</p>
  <p>After age confirmation in the <a class="source" href="#speech/wpt">WPT archive · 18+</a>, your browser requests the video and poster from Wikimedia Commons, which may receive your IP address. “Incredibly Unbelievable Fold on the World Poker Tour” by World Poker Tour is licensed under ${link('https://creativecommons.org/licenses/by/3.0/', 'CC BY 3.0')}. RiverScope added automatic transcription and translation with edits.</p>
+ <p><a class="source" href="#speech/wildsbet">WildsBet notes · 18+</a> are manual observations of frames from the WildsBet YouTube stream, licensed under ${link('https://support.google.com/youtube/answer/2797468', 'CC BY')}. Timestamps are in UTC. The page loads no audio or video.</p>
  <p>For <a class="source" href="#speech/live">NOAA Radio</a>, RiverScope transcribes synthetic speech from the ${link('https://bemidjiwx.org/youtube-livestreams.php', 'Bemidji WX')} radio feed. We do not archive audio. YouTube confirms the parallel broadcast status. Your browser requests text from the RiverScope server.</p>
  <p>By using the YouTube features, you agree to the ${link('https://www.youtube.com/t/terms', 'YouTube Terms of Service')}. See the ${link('https://policies.google.com/privacy', 'Google Privacy Policy')} and ${link('https://kick.com/privacy-policy', 'Kick privacy policy')}.</p>
  <p>For corrections or removal requests, ${link('https://github.com/troyanoff97/riverscope-engine/issues', 'open an issue')} without including private information.</p>`

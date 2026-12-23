@@ -165,6 +165,45 @@ def refresh():
     return {**index(), "failed": failed}
 
 
+def broadcast_status(recording):
+    # Use Go's current CC listing, never the date of a saved observation.
+    data = watch.directory(streams.COLLECTORS["local"], "youtube", "casino", True)
+    if not data or data.discovery_pending:
+        return []
+    for item in data.items:
+        if not (
+            item.live
+            and item.license == watch.CC
+            and item.url == recording["source"]
+            and item.url.endswith("=" + item.broadcast_id)
+            and item.channel_id == recording["channel_id"]
+        ):
+            continue
+        try:
+            start = watch.timestamp(item.started_at)
+            if not 0 < start <= watch.timestamp(data.fetched_at):
+                continue
+        except (ValueError, OSError, OverflowError):
+            continue
+        utc = datetime.fromtimestamp(start, UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
+        return [
+            {
+                "id": "youtube-" + item.broadcast_id,
+                "kind": "broadcast",
+                "provider": "youtube",
+                "channel": item.channel,
+                "author": item.channel,
+                "source": item.url,
+                "title": item.title,
+                "observed_at": data.fetched_at,
+                "started_at": item.started_at,
+                "text": f"YouTube reported this stream live at the last check. It started on {utc}.",
+                "translation": f"При последней проверке YouTube подтвердил эфир. Начало трансляции {utc}.",
+            }
+        ]
+    return []
+
+
 def retrieve(body):
     q = body.question
     if body.domain == "watch":
@@ -172,7 +211,7 @@ def retrieve(body):
     if body.domain == "radio":
         return transcript.search(body.station, q)
     if body.domain == "speech":
-        return speech.search(EXPORTS, body.recording, q, body.mature)
+        return speech.search(EXPORTS, body.recording, q, body.mature, live_lookup=broadcast_status)
     if body.domain == "archive" or (
         body.domain == "all" and not body.provider and not streams.stream_question(q)
     ):
@@ -229,6 +268,12 @@ def answer(body, docs):
 def ask(body: Question):
     start = time.monotonic()
     result = answer(body, retrieve(body))
+    if (
+        result["sources"]
+        and result["sources"][0].get("kind") == "broadcast"
+        and time.time() - watch.timestamp(result["sources"][0]["observed_at"]) >= watch.TTL
+    ):
+        result = answer(body, [])
     if body.domain == "watch" and result["sources"]:
         # Expiration or revocation can occur while the model is generating.
         valid = {cue["id"] for cue in watcher.speech(body.mature)["segments"]}

@@ -75,7 +75,9 @@ export function watch(host, signal, openStream) {
         'A YouTube Creative Commons (CC) label helps find candidates. Approval requires a separate audio feed with an open RSS license or broadcaster permission. We transcribe English and retain the latest 15 minutes of text.')}</p>
       <div class="speech-links">${link('https://github.com/troyanoff97/riverscope-engine/blob/main/docs/watch.md',
         t('Формат разрешения', 'Permission format'))}</div>
-      <div class="watch-actions"><a class="primary" href="#speech/wpt">${ico('play', 14)}${t('Архив WPT · 18+', 'WPT Archive · 18+')}</a></div>
+      <div class="watch-actions">
+        <a class="primary" href="#speech/wildsbet">${ico('clock', 14)}${t('Заметки WildsBet', 'WildsBet notes')} · 18+</a>
+        <a class="primary" href="#speech/wpt">${ico('play', 14)}${t('Архив WPT · 18+', 'WPT Archive · 18+')}</a></div>
     </section></div>
     <div id="watch-speech"></div>`;
   const table = $('tbody', host), status = $('#watch-status', host), stamp = $('#watch-checked', host);

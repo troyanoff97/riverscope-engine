@@ -4,6 +4,7 @@ import { watch, watchLabel } from './watch.js';
 import { bindQuestion, clock, hostedEngine, hostedOrigin } from './evidence.js';
 
 export const speechLabel = t('Речь с таймкодами', 'Timestamped speech');
+export const notesLabel = t('Заметки об эфире WildsBet', 'WildsBet stream notes');
 const lang = t('ru', 'en');
 const wptFile = 'Incredibly_Unbelievable_Fold_on_the_World_Poker_Tour.webm';
 const wptVideo = 'https://upload.wikimedia.org/wikipedia/commons/f/fd/' + wptFile;
@@ -38,10 +39,11 @@ function quotes(data, recording) {
 }
 
 function ask(recording) {
+  const notes = recording.id === 'wildsbet';
   const monitoring = recording.id === 'watch';
   const live = monitoring || recording.id === 'live';
   const wpt = recording.id === 'wpt';
-  const placeholder = live ? t('О чём говорили?', 'Ask about recent passages')
+  const placeholder = notes ? t('Что было на экране?', 'What was on screen?') : live ? t('О чём говорили?', 'Ask about recent passages')
     : wpt ? t('Вопрос о раздаче', 'Ask about this hand') : t('О чём говорил спикер?', 'What did the speaker say?');
   if (!hostedEngine) return `<p class="note">${t(
     'Поиск по тексту работает в браузере. Для вопросов модели откройте',
@@ -50,9 +52,12 @@ function ask(recording) {
     t('публичную версию', 'public version'))}.</p>`;
   return `<form class="feed-ask panel">
     <div class="ask-heading"><label for="speech-question"><span class="rag-mark">${ico('layers', 15)} RAG</span>
-      ${live ? t('Вопрос по эфиру', 'Ask about the broadcast') :
+      ${notes ? t('Вопрос об эфире', 'Ask about the stream') : live ? t('Вопрос по эфиру', 'Ask about the broadcast') :
         wpt ? t('Вопрос по раздаче', 'Ask about the hand') : t('Вопрос по записи', 'Ask about the recording')}</label></div>
-    <p class="ask-help">${monitoring ? t(
+    <p class="ask-help">${notes ? t(
+      'Нажмите на время в ответе, чтобы выделить заметку в ленте.',
+      'Select a visual observation to highlight its note on the timeline.',
+    ) : monitoring ? t(
       'Распознаём речь на английском. Для поиска подойдут английские слова и русские игровые термины.',
       'We transcribe English speech. Search using English keywords.',
     ) : live ? t(
@@ -71,6 +76,96 @@ function ask(recording) {
     <div class="ask-examples">${recording.questions[lang].map(q => `<button type="button">${esc(q)}</button>`).join('')}</div>
     <div class="feed-reply" role="status"></div>
   </form>`;
+}
+
+function observationTime(note) {
+  const iso = new Date(note.observed_at).toISOString();
+  return `<time datetime="${iso}">${iso.slice(11, 19)} UTC</time>`;
+}
+
+function observations(host, recording, signal) {
+  const { segments, source } = recording;
+  if (source !== 'https://www.youtube.com/watch?v=JcPFo0ikwEY' || recording.author !== 'WildsBet' ||
+      recording.method !== 'manual' || recording.kind !== 'observation' || !segments.length || segments.some(s => !s.text || !s.translation || !Number.isFinite(Date.parse(s.observed_at)))) {
+    throw Error('Invalid observations');
+  }
+  const day = new Date(segments[0].observed_at).toISOString().slice(0, 10);
+  const search = t('Поиск по заметкам и времени', 'Search notes or timestamps');
+  host.innerHTML = `<div class="speech-grid observations"><div>
+    <section class="panel recording">
+      <div class="feed-status"><span>YouTube · 18+</span><span>${day} · UTC</span></div>
+      <h2 tabindex="-1" lang="en">${esc(recording.title)}</h2>
+      <p>${t('В эфире показывали записи демоигр. Во время просмотра мы вручную составили семь заметок по кадрам. Видео и голос автоматически не распознавали.',
+        'The stream showed recordings of demo games. We took seven notes by hand while watching. No automatic video or voice recognition was used.')}</p>
+      <div class="speech-links">${link(source, t('Эфир WildsBet', 'WildsBet stream'))}
+        ${link('https://support.google.com/youtube/answer/2797468', 'CC BY')}</div>
+    </section>
+    ${ask(recording)}
+  </div>
+  <section class="panel transcript">
+    <h2>${t('Лента наблюдений', 'Observation timeline')} <small></small></h2>
+    <p class="ask-help">${t('Время наблюдения указано в UTC. Перемотка эфира недоступна.',
+      'Times indicate when we observed each event in UTC. The stream cannot be rewound.')}</p>
+    <label class="filter">${ico('search', 16)}<input type="search" aria-label="${search}" placeholder="${search}"></label>
+    <div class="cues"></div>
+  </section></div>`;
+  const filter = $('.filter input', host), cues = $('.cues', host);
+  const normalize = value => value.toLowerCase().replaceAll('ё', 'е');
+  function show() {
+    const terms = normalize(filter.value.trim()).split(/\s+/);
+    const rows = segments.map((s, i) => {
+      const text = normalize(`${s.translation} ${s.text} ${s.observed_at}`);
+      if (!terms.every(term => text.includes(term))) return '';
+      return `<button type="button" data-note="${i}"><span>${observationTime(s)}</span>
+        <span>${esc(t(s.translation, s.text))}</span></button>`;
+    }).filter(Boolean);
+    $('.transcript small', host).textContent = num(rows.length);
+    cues.innerHTML = rows.join('') || `<p class="empty" role="status">${t('Совпадений нет.', 'No matches.')}</p>`;
+    cues.scrollTop = 0;
+  }
+  show();
+  filter.oninput = show;
+  host.addEventListener('click', event => {
+    const button = event.target.closest('button[data-note]');
+    if (!button) return;
+    if (!cues.contains(button) && filter.value) {
+      filter.value = '';
+      show();
+    }
+    const target = $(`button[data-note="${button.dataset.note}"]`, cues);
+    $('[aria-current]', cues)?.removeAttribute('aria-current');
+    target.setAttribute('aria-current', 'true');
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'nearest' });
+  }, { signal });
+  if (!hostedEngine) return;
+  bindQuestion(host, {
+    signal, endpoint: hostedOrigin + '/v1/ask',
+    scope: { domain: 'speech', recording: recording.id, mature: true },
+    render: data => {
+      if (!data.sources.length) return `<p class="note">${t('Подтверждений по этому вопросу нет.', 'No evidence found for this question.')}</p>`;
+      const doc = data.sources[0];
+      if (doc.kind === 'broadcast') {
+        if (doc.id !== 'youtube-JcPFo0ikwEY' || doc.source !== source || !Number.isFinite(Date.parse(doc.started_at)) ||
+            !doc.text || !doc.translation || data.sources.length !== 1) throw Error('Invalid broadcast');
+        const checked = new Date(doc.observed_at).toISOString();
+        return `<p>${esc(t(doc.translation, doc.text))}</p><p class="note">${t('Проверено', 'Checked')}
+          <time datetime="${checked}">${checked.slice(0, 10)} · ${checked.slice(11, 19)} UTC</time></p>
+          <div class="speech-links">${link(source, 'YouTube · WildsBet')}</div>`;
+      }
+      const credit = data.mode === 'hosted model · extractive' ? esc(data.model) :
+        t('Поиск по индексу', 'Index search');
+      return `<p class="note">${credit} · ${t('Заметки по кадрам', 'Visual notes')}</p><ol>${data.sources.map(doc => {
+        const i = segments.findIndex((s, n) => doc.id === `speech-wildsbet-${n + 1}` &&
+          doc.observed_at === s.observed_at && doc.text === s.text);
+        if (doc.kind !== 'observation' || doc.source !== source || i < 0) throw Error('Invalid observation');
+        const note = segments[i];
+        return `<li><button type="button" data-note="${i}">
+          <span>${ico('clock', 15)}${observationTime(note)} · ${t('К заметке', 'Show note')} ${ico('right', 14)}</span>
+          ${esc(t(note.translation, note.text))}</button></li>`;
+      }).join('')}</ol>`;
+    },
+  });
 }
 
 function subtitles(media, segments) {
@@ -346,11 +441,15 @@ export function speech(id) {
   const monitoring = id === 'watch';
   const live = id === 'live';
   const wpt = id === 'wpt';
-  const mature = wpt || id === 'casino';
+  const notes = id === 'wildsbet';
+  const mature = wpt || notes || id === 'casino';
   const key = mature ? id : 'godot';
   const controller = new AbortController();
   const { signal } = controller;
-  main.innerHTML = title(speechLabel, monitoring ? t(
+  main.innerHTML = title(notes ? notesLabel : speechLabel, notes ? t(
+    'Ручная разметка кадров с таймкодами UTC. Время начала эфира сверяем с YouTube.',
+    'Manual observations with UTC timestamps. We check the stream start time against YouTube.',
+  ) : monitoring ? t(
     'Ищем трансляции покера и казино на YouTube и Kick, для которых авторы разрешили распознавание речи.',
     'Check which poker and casino streams on YouTube and Kick have permission for speech recognition.',
   ) : live ? t(
@@ -369,20 +468,22 @@ export function speech(id) {
       <a class="primary" href="#speech/casino" ${id === 'casino' ? 'aria-current="page"' : ''}>${t('Игры для казино', 'Casino games')} · 18+</a>
       <a class="primary" href="#speech/live" ${live ? 'aria-current="page"' : ''}>${ico('live', 16)}${t('Радио NOAA', 'NOAA Radio')}</a>
       <a class="primary" href="#speech/watch" ${monitoring ? 'aria-current="page"' : ''}>${ico('pipeline', 16)}${watchLabel}</a>
+      <a class="primary" href="#speech/wildsbet" ${notes ? 'aria-current="page"' : ''}>${t('Заметки WildsBet', 'WildsBet notes')} · 18+</a>
     </div><div id="speech"></div>`;
   const host = $('#speech');
   async function open() {
-    host.innerHTML = `<p class="empty" role="status">${t('Открываем запись…', 'Opening recording…')}</p>`;
+    host.innerHTML = `<p class="empty" role="status">${notes ? t('Открываем заметки…', 'Loading notes…') : t('Открываем запись…', 'Opening recording…')}</p>`;
     try {
       const recording = await dataset('speech/' + key);
       if (signal.aborted) return;
       if (recording.id !== key) throw Error('Wrong recording');
-      player(host, recording, signal);
-      if (mature) $('audio, video', host).focus({ preventScroll: true });
-      if (wpt && matchMedia('(max-width: 800px)').matches) $('.recording', host).scrollIntoView();
+      if (notes) observations(host, recording, signal);
+      else player(host, recording, signal);
+      if (mature) $(notes ? '.recording h2' : 'audio, video', host).focus({ preventScroll: true });
+      if ((wpt || notes) && matchMedia('(max-width: 800px)').matches) $('.recording', host).scrollIntoView();
     } catch {
       if (signal.aborted) return;
-      host.innerHTML = `<p class="empty" role="status">${t('Не удалось открыть запись.', 'Could not open recording.')}
+      host.innerHTML = `<p class="empty" role="status">${notes ? t('Не удалось открыть заметки.', 'Could not load notes.') : t('Не удалось открыть запись.', 'Could not open recording.')}
         <button class="primary">${t('Повторить', 'Retry')}</button></p>`;
       $('button', host).onclick = open;
     }
@@ -393,7 +494,10 @@ export function speech(id) {
     else if (monitoring) watch(host, signal, openStream);
     else radio(host, signal);
   } else if (mature) {
-    host.innerHTML = `<div class="age-prompt panel"><p>${wpt ? t(
+    host.innerHTML = `<div class="age-prompt panel"><p>${notes ? t(
+      'Заметки об эфире WildsBet с записями демоигр доступны только совершеннолетним.',
+      'Notes on the WildsBet stream of recorded demo games are for adults only.',
+    ) : wpt ? t(
       'Архив WPT Rolling Thunder 2018 доступен с 18 лет. После подтверждения браузер загрузит видео с Wikimedia Commons.',
       'The WPT Rolling Thunder 2018 archive is for adults only. After confirmation your browser loads video from Wikimedia Commons.',
     ) : t(

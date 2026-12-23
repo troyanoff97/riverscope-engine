@@ -274,3 +274,42 @@
     padding-right: 14px;
   }
 }
+.observations .recording {
+  scroll-margin-top: 12px;
+}
+.observations .recording p {
+  line-height: 1.65;
+}
+.observations .cues button,
+.observations .feed-reply button[data-note] {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  gap: 5px;
+  line-height: 1.55;
+}
+.observations .feed-reply button[data-note] span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lime);
+  font-size: 13px;
+}
+.observations time {
+  font: 13px/1.6 var(--mono);
+}
+.observations .cues {
+  max-height: none;
+  overflow: visible;
+}
+.observations .cues button {
+  padding: 13px 12px;
+  border-left: 3px solid transparent;
+  scroll-margin-block: 16px;
+}
+.observations .cues button:not([aria-current]):hover {
+  background: var(--faint);
+}
+.observations .cues button[aria-current] {
+  border-left-color: var(--lime);
+}

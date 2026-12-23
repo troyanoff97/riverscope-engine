@@ -19,6 +19,10 @@ Pick **Кто сейчас в эфире?** for Kick or **Покажи посл�
 
 The worker checks public Kick and YouTube listings, follows a linked Podcasting 2.0 feed or explicit permission, and transcribes an eligible broadcaster's own MP3 automatically. One English game stream can be active at a time. Confirm 18+ and ask **Что прозвучало последним?** for a UTC citation. With no eligible source, the page shows actual scan counts and a separate archive demo.
 
+[**WildsBet · timestamped observations · 18+**](https://troyanoff97.github.io/riverscope-engine/#speech/wildsbet) · [How the two sources differ](docs/watch.md#wildsbet-example)
+
+Ask **Когда сменилась игра?** to find a manual note from the casino broadcast. Ask **Когда начался эфир?** to query a recent YouTube API result for the same video. There is no voice transcript for this stream.
+
 [**WPT Rolling Thunder · 18+**](https://troyanoff97.github.io/riverscope-engine/#speech/wpt) — Ask **Кто собрал стрит на ривере?** and play **02:43** to see the cards. Then try **Когда он сбросил карты?** at **07:04**. This archived excerpt from the real World Poker Tour final table has 51 aligned passages, Russian and English subtitles and links to the matching YouTube moments. See [the recording and its CC BY 3.0 review](https://commons.wikimedia.org/wiki/File:Incredibly_Unbelievable_Fold_on_the_World_Poker_Tour.webm).
 
 [**Live speech with UTC timestamps**](https://troyanoff97.github.io/riverscope-engine/#speech/live) · [Live index](https://riverscope-collector.onrender.com/v1/radio) · [Source and implementation](docs/live-radio.md)

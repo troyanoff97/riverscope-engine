@@ -1,4 +1,4 @@
-"""Read-only, recording-scoped retrieval over the published speech archive."""
+"""Read-only retrieval over published transcripts and time-stamped viewing notes."""
 
 import json
 import re
@@ -8,8 +8,13 @@ from typing import Literal, get_args
 
 from . import inference, streams
 
-Recording = Literal["godot", "casino", "wpt"]
-ADULT = {"casino", "wpt"}
+Recording = Literal["godot", "casino", "wpt", "wildsbet"]
+ADULT = {"casino", "wpt", "wildsbet"}
+# Notes describe what was visible, never speech or an audio transcript.
+SPOKEN = re.compile(
+    r"\b(?:сказ\w*|говор\w*|произн\w*|прозвуч\w*|комментатор\w*|голос\w*|речь|said|say|speak\w*|voice|commentary|hear\w*|audio)\b",
+    re.IGNORECASE,
+)
 
 _QUESTION_WORDS = """
 расскажи рассказывает говорили сказано сообщает упоминается говорил упомянул спикер спикера автор
@@ -59,10 +64,32 @@ def index(root, recording):
     return data, db
 
 
-def search(root, recording, question, mature):
+def search(root, recording, question, mature, *, live_lookup=None):
     if recording not in get_args(Recording) or (recording in ADULT and not mature):
         return []
+    visual = recording == "wildsbet"
+    if visual and SPOKEN.search(question):
+        return []
+    if (
+        visual
+        and re.search(r"\b(?:эфир\w*|трансляц\w*|стрим\w*|stream|broadcast)\b", question, re.IGNORECASE)
+        and re.search(
+            r"\b(?:начал\w*|старт\w*|идет|идёт|сейчас|start\w*|live|began)\b", question, re.IGNORECASE
+        )
+    ):
+        data, _ = index(root, recording)
+        return live_lookup(data) if live_lookup else []
+    at = re.search(r"(?<!\d)\d{2}:\d{2}:\d{2}(?!\d)", question) if visual else None
     keys = terms(question)
+    if visual:
+        aliases = {
+            "игру": "игра",
+            "игры": "игра",
+            "переключилис": "сменилас",
+            "переключил": "сменилас",
+            "сменила": "сменилас",
+        }
+        keys = list(dict.fromkeys(aliases.get(t, t) for t in keys))
     if recording == "wpt":
         # A completed action differs from a commentator considering a possible fold.
         filler = {"случилос", "произошло", "комментатор", "была", "сделал", "hit"}
@@ -73,11 +100,16 @@ def search(root, recording, question, mature):
     if not keys:
         return []
     data, db = index(root, recording)
-    clauses = [f'"{word}"*' for word in keys]
-    rows = db.execute(
-        "SELECT rowid FROM words WHERE words MATCH ? ORDER BY rank, rowid LIMIT 12",
-        (" OR ".join(clauses),),
-    )
+    if at:
+        rows = [
+            (i,) for i, row in enumerate(data["segments"], 1) if row["observed_at"][11:19] == at.group()
+        ]
+    else:
+        clauses = [f'"{word}"*' for word in keys]
+        rows = db.execute(
+            "SELECT rowid FROM words WHERE words MATCH ? ORDER BY rank, rowid LIMIT 12",
+            (" OR ".join(clauses),),
+        )
     results = []
     for (i,) in rows:
         row = data["segments"][i - 1]
@@ -85,14 +117,27 @@ def search(root, recording, question, mature):
             {
                 **row,
                 "id": f"speech-{recording}-{i}",
-                "kind": "caption",
+                "kind": "observation" if visual else "caption",
                 "provider": "youtube",
                 "title": data["title"],
                 "channel": data["channel"],
                 "author": data["author"],
-                "source": data["source"] + f"&t={int(row['start_seconds'])}s",
+                "source": data["source"]
+                if visual
+                else data["source"] + f"&t={int(row['start_seconds'])}s",
+                **(
+                    {
+                        "method": data["method"],
+                        "license": data["license"],
+                        "license_url": data["license_url"],
+                    }
+                    if visual
+                    else {}
+                ),
             }
         )
+    if at:
+        return results
     count = re.search(r"\b(?:сколько|how many|how much)\s+(.+)", question, re.IGNORECASE)
     if count and (subjects := terms(count[1])):
         # Prefer quantities attached to the noun being counted over unrelated numbers.
@@ -119,10 +164,14 @@ def search(root, recording, question, mature):
 
 def answer(body, docs):
     spans = [d.get("translation") or d["text"] if body.locale == "ru" else d["text"] for d in docs]
+    if docs[0].get("kind") in ("observation", "broadcast"):
+        spans = [
+            f"{doc['observed_at'][11:19]} UTC · {span}" for doc, span in zip(docs, spans, strict=True)
+        ]
     choices = inference.select_evidence(
         body.question,
         [s[:230] for s in spans],
-        "Select only the speech passages that best answer the question. Prefer a direct answer.",
+        "Select only the passages that best answer the question. Prefer a direct answer.",
     )
     keep = sorted(choices) if choices else range(len(docs))
     return {

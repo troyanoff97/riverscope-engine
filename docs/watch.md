@@ -63,3 +63,18 @@ fi
 ```
 
 For a deterministic offline check with simulated platform and publisher responses, run `python -m pytest tests/test_watch.py tests/test_publisher.py tests/test_radio.py`. These checks cover discovery, attribution, time bounds, consent, network controls, recovery and revocation while generating an answer.
+
+## WildsBet example
+
+[Ask about the WildsBet stream](https://troyanoff97.github.io/riverscope-engine/#speech/wildsbet) after confirming age 18+. The example uses two separate sources of evidence.
+
+- **Observed events.** Seven manually written bilingual notes describe what was visible between 14:57:25 and 14:58:03 UTC on 23 December 2026. The channel was broadcasting prerecorded demo gameplay. These are viewer clock times, subject to player delay. Clicking a citation highlights the corresponding note. Questions about speech return no speech evidence. No media, frames or audio track are saved in the project.
+- **Platform status.** When asked for the start time, the server checks the current CC listing for the matching video URL, broadcast ID, channel ID and verified live status. If the listing disappears or ages out, the server withholds the status answer. Notes remain available as historical observations.
+
+Credited source: [WildsBet, LIVE Slot & Casino Stream 24/7, Massive Bonus Compilations & Big Wins](https://www.youtube.com/watch?v=JcPFo0ikwEY). The YouTube API reported [Creative Commons Attribution](https://support.google.com/youtube/answer/2797468) at observation time. The descriptions, translations and observation timestamps were added by RiverScope. The creator has no implied association with the project. Under the [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies), the API client does not separate the audio from the YouTube player. [Caption downloads](https://developers.google.com/youtube/v3/docs/captions/download) require edit permissions.
+
+```sh
+curl -fsS https://riverscope-collector.onrender.com/v1/ask -H 'Content-Type: application/json' \
+  -d '{"domain":"speech","recording":"wildsbet","mature":true,"question":"Когда сменилась игра?"}' \
+  | jq '.sources[] | {kind, observed_at, translation, source}'
+```
