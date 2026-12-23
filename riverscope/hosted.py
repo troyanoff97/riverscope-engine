@@ -1,0 +1,154 @@
+"""Loopback-only demo engine. Go owns the public listener and provider credentials."""
+
+import logging
+import os
+import sqlite3
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Literal
+
+import httpx
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from . import inference, preview, streams
+
+EXPORTS = Path(__file__).resolve().parents[1] / "web" / "data"
+MODEL = "Qwen2.5 0.5B"
+PERIODS = {"kick": 300, "youtube": 900}
+PAIRS = [(p, t) for p in PERIODS for t in ("cs2", "poker")]
+locks = {(p, t): threading.Lock() for p in PERIODS for t in ("cs2", "poker", "casino")}
+cycle_lock = threading.Lock()
+last_cycle = None
+logger = logging.getLogger("uvicorn.error")
+
+
+class Question(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    question: str = Field(min_length=2, max_length=180)
+    domain: Literal["all", "streams", "archive"] = "all"
+    provider: streams.Provider | None = None
+    topic: streams.Topic | None = None
+    mature: bool = Field(default=False, strict=True)
+    locale: Literal["ru", "en"] = "ru"
+
+
+def update(pair, max_age):
+    provider, topic = pair
+    with locks[pair]:
+        old = streams.current(*pair)
+        if old and time.time() - old.stamp < max_age:
+            return True
+        try:
+            selection = streams.Selection(provider=provider, topic=topic)
+            streams.install(selection, streams.fetch(selection))
+            return True
+        except (httpx.HTTPError, ValueError, sqlite3.Error):
+            logger.warning("Refresh unavailable for %s/%s", provider, topic)
+            return False
+
+
+def cycle(force=False):
+    global last_cycle
+    with cycle_lock:
+        # Coalesce startup, scheduler and concurrent interactive requests.
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            tasks = [pool.submit(update, pair, 30 if force else PERIODS[pair[0]]) for pair in PAIRS]
+            ok = [job.result() for job in tasks]
+        if all(ok):
+            last_cycle = datetime.now(UTC).isoformat()
+        return ["/".join(pair) for pair, success in zip(PAIRS, ok, strict=True) if not success]
+
+
+def collect(stop):
+    while not stop.is_set():
+        failed = cycle()
+        stop.wait(60 if failed else 300)
+
+
+@asynccontextmanager
+async def lifespan(_):
+    # Only the trusted container environment can select the Go port.
+    port = int(os.getenv("PORT", "8080"))
+    streams.COLLECTORS["local"] = f"http://127.0.0.1:{port}"
+    stop = threading.Event()
+    worker = threading.Thread(target=collect, args=(stop,), daemon=True)
+    worker.start()
+    try:
+        yield
+    finally:
+        stop.set()
+
+
+app = FastAPI(lifespan=lifespan, openapi_url=None)
+
+
+def ready():
+    try:
+        with httpx.Client(trust_env=False, timeout=2) as client:
+            return client.get("http://127.0.0.1:18081/health").status_code == 200
+    except httpx.HTTPError:
+        return False
+
+
+@app.get("/v1/index")
+def index():
+    return {
+        "feeds": streams.status(),
+        "model": MODEL,
+        "ready": ready(),
+        "last_cycle": last_cycle,
+        "max_age_seconds": streams.TTL,
+    }
+
+
+@app.post("/v1/refresh")
+def refresh():
+    failed = cycle(force=True)
+    return {**index(), "failed": failed}
+
+
+def retrieve(body):
+    q = body.question
+    if body.domain == "archive" or (
+        body.domain == "all" and not body.provider and not streams.stream_question(q)
+    ):
+        return preview.search(EXPORTS, q, body.locale)
+    if body.topic == "casino" and not body.mature:
+        return []
+    if body.provider and body.topic:
+        pair = body.provider, body.topic
+        if not update(pair, 90 if body.provider == "kick" else 900) and not streams.current(*pair):
+            raise HTTPException(503, "Source unavailable")
+    # This image includes no private recordings, database connections or archive mounts.
+    return streams.search(EXPORTS, q, 3, provider=body.provider, topic=body.topic, mature=body.mature)
+
+
+def answer(body, docs):
+    if not docs:
+        return {"mode": "no evidence", "answer": "", "sources": []}
+    if "provider" in docs[0]:
+        result = inference.stream_answer(body.question, docs)
+        if result["mode"] == "local model · extractive":
+            result["mode"] = "hosted model · extractive"
+        return result
+    # Keep each complete record together so a winner cannot be paired with another pot.
+    facts = [d["title"] + " — " + d["text"] for d in docs]
+    selected = inference.select_evidence(body.question, facts, "Choose the relevant archive records.")
+    choices = sorted(selected) if selected else range(len(docs))
+    return {
+        "mode": "hosted model · extractive" if selected else "retrieved record",
+        "answer": "\n".join(f"[{i}] {facts[n]}" for i, n in enumerate(choices, 1)),
+        "sources": [docs[n] for n in choices],
+    }
+
+
+@app.post("/v1/ask")
+def ask(body: Question):
+    start = time.monotonic()
+    result = answer(body, retrieve(body))
+    return {**result, "model": MODEL, "elapsed_ms": round((time.monotonic() - start) * 1000)}
