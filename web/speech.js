@@ -4,6 +4,7 @@ import { bindQuestion, clock, hostedEngine, hostedOrigin } from './evidence.js';
 
 export const speechLabel = t('Речь с таймкодами', 'Timestamped speech');
 const lang = t('ru', 'en');
+const youtubeWatch = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/;
 
 function passage(doc) {
   const original = `<span lang="en">${esc(doc.text)}</span>`;
@@ -32,6 +33,7 @@ function quotes(data, recording) {
 }
 
 function ask(recording) {
+  const live = recording.id === 'live';
   if (!hostedEngine) return `<p class="note">${t(
     'Поиск по тексту работает в браузере. Для вопросов модели откройте',
     'Text search runs in your browser. To ask the model, open the',
@@ -39,13 +41,16 @@ function ask(recording) {
     t('публичную версию', 'public version'))}.</p>`;
   return `<form class="feed-ask panel">
     <div class="ask-heading"><label for="speech-question"><span class="rag-mark">${ico('layers', 15)} RAG</span>
-      ${t('Вопрос по записи', 'Ask about the recording')}</label></div>
-    <p class="ask-help">${t(
+      ${live ? t('Вопрос по эфиру', 'Ask about the broadcast') : t('Вопрос по записи', 'Ask about the recording')}</label></div>
+    <p class="ask-help">${live ? t(
+      'Ищем в последних 15 минутах эфира. Цитаты на английском. Для точного поиска попробуйте wind или temperature.',
+      'Search the last 15 minutes of speech. Answers quote the original English. Try wind or temperature.',
+    ) : t(
       'Спросите по-русски или по-английски. Модель подберёт цитаты с таймкодами.',
       'Ask in English or Russian. The model will select passages in the original language.',
     )}</p>
     <div class="ask-row"><input id="speech-question" type="search" autocomplete="off" minlength="2" maxlength="180"
-      required placeholder="${t('О чём говорил спикер?', 'What did the speaker say?')}">
+      required placeholder="${live ? t('О чём говорили?', 'Ask about recent passages') : t('О чём говорил спикер?', 'What did the speaker say?')}">
       <button type="submit" class="primary">${ico('search', 16)}${t('Спросить', 'Ask')}</button></div>
     <div class="ask-examples">${recording.questions[lang].map(q => `<button type="button">${esc(q)}</button>`).join('')}</div>
     <div class="feed-reply" role="status"></div>
@@ -55,7 +60,7 @@ function ask(recording) {
 function player(host, recording, signal) {
   const { segments, audio, source, duration } = recording;
   if (!/^https:\/\/cdn\.media\.ccc\.de\/events\/[\w./-]+\.mp3$/.test(audio) ||
-      !/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(source) ||
+      !youtubeWatch.test(source) ||
       !Number.isFinite(duration) || !segments.length) throw Error('Invalid recording');
   const translated = lang === 'ru' && segments.some(s => s.translation);
   const filterLabel = translated ? 'Поиск по переводу и оригиналу' : t('Поиск по английскому тексту', 'Search the English transcript');
@@ -132,18 +137,150 @@ function player(host, recording, signal) {
   });
 }
 
+const stationPage = station => 'https://bemidjiwx.org/youtube-livestreams.php#' + station.toLowerCase();
+
+function timestamp(segment) {
+  const start = new Date(segment.start_at), end = new Date(segment.end_at);
+  if (!(end > start) || typeof segment.text !== 'string' || !segment.text) throw Error('Invalid radio segment');
+  const iso = start.toISOString();
+  return `<time datetime="${iso}">${iso.slice(0, 10)} · ${iso.slice(11, 19)}–${end.toISOString().slice(11, 19)} UTC</time>`;
+}
+
+function radioAnswer(data, station) {
+  if (!data.sources.length) return `<p class="note">${t('В последних фрагментах совпадений нет.', 'No matches in recent passages.')}</p>`;
+  const credit = data.mode === 'hosted model · extractive' ? esc(data.model)
+    : t('Поиск по индексу без модели', 'Index results without model selection');
+  return `<p class="note">${credit} · ${station}</p><ol>${data.sources.map((doc, i) => {
+    const youtube = youtubeWatch.test(doc.source);
+    if (doc.kind !== 'radio' || doc.station !== station || (!youtube && doc.source !== stationPage(station)))
+      throw Error('Invalid radio reference');
+    return `<li><span class="ref-number">[${i + 1}]</span><div>
+      <p lang="en">${esc(doc.text)}</p><div class="speech-links">${timestamp(doc)}
+      ${link(doc.source, youtube ? 'YouTube' : 'Bemidji WX')}</div></div></li>`;
+  }).join('')}</ol>`;
+}
+
+function radio(host, signal) {
+  const loading = t('Подключаемся… Первый запуск может занять минуту.', 'Connecting… First load may take a minute.');
+  const unavailable = t('Обновления временно недоступны', 'Updates unavailable');
+  const scope = { domain: 'radio' };
+  host.innerHTML = `<div class="speech-grid radio"><div>
+    <section class="panel recording">
+      <div class="feed-status" role="status">${loading}</div>
+      <h2>NOAA Weather Radio · Bemidji WX</h2>
+      <p>${t('Синтезированная речь на английском. Неофициальная авторасшифровка может содержать ошибки. Прогнозы и предупреждения проверяйте на',
+        'Synthetic speech in English. This unofficial transcript may contain errors. Check forecasts and alerts at')}
+        ${link('https://www.weather.gov/', 'weather.gov')}.</p>
+      <div class="speech-links"></div>
+    </section>
+    <div id="radio-question"></div>
+  </div>
+  <section class="panel transcript">
+    <h2>${t('Последние фрагменты', 'Recent passages')} <small></small></h2>
+    <p class="ask-help">${t('Обновляем каждые 12 секунд. Время приёма сигнала указано примерно и может отличаться от времени на YouTube.',
+      'Updates every 12 seconds. Radio timestamps are approximate and may differ from YouTube.')}</p>
+    <div class="cues" tabindex="0" role="region" aria-label="${t('Речь на английском', 'English speech')}"></div>
+  </section></div>`;
+  const status = $('.feed-status', host), links = $('.speech-links', host), cues = $('.cues', host);
+  const question = $('#radio-question', host);
+  const statuses = {
+    warming: t('Подключаемся к радио', 'Connecting to radio'),
+    listening: t('Распознаём речь', 'Transcribing'),
+    retrying: t('Восстанавливаем связь', 'Reconnecting'),
+    offline: unavailable,
+  };
+  let expiry, videoExpiry, pending = false;
+  function showPassages(rows) {
+    if (cues.innerHTML === rows) return;
+    // Keep the same passage in view while someone reads earlier entries.
+    const prior = $('time', cues);
+    const top = prior?.getBoundingClientRect().top;
+    cues.innerHTML = rows;
+    if (prior && cues.scrollTop) {
+      const anchor = $(`time[datetime="${prior.dateTime}"]`, cues);
+      if (anchor) cues.scrollTop += anchor.getBoundingClientRect().top - top;
+    }
+  }
+  function reset() {
+    clearTimeout(videoExpiry);
+    status.textContent = scope.station ? scope.station + ' · ' + unavailable : unavailable;
+    links.innerHTML = scope.station ? link(stationPage(scope.station), 'Bemidji WX') : '';
+  }
+  async function poll() {
+    if (pending) return;
+    pending = true;
+    try {
+      const response = await fetch(hostedOrigin + '/v1/radio', {
+        cache: 'no-store', redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
+      });
+      if (!response.ok) throw Error();
+      const { station, status: state, youtube, segments } = await response.json();
+      if (signal.aborted) return;
+      if (!['WWG98', 'WWF83', 'WXM99'].includes(station) || !Object.hasOwn(statuses, state)) throw Error();
+      const latest = Date.parse(segments.at(-1)?.end_at);
+      const rows = segments.reverse().map(doc =>
+        `<div>${timestamp(doc)}<p lang="en">${esc(doc.text)}</p></div>`,
+      ).join('') || `<p class="empty">${t('Пока нет фрагментов.', 'No passages yet.')}</p>`;
+      if (!scope.station) {
+        question.innerHTML = ask({ id: 'live', questions: {
+          ru: ['Что прозвучало последним?', 'Что говорили про ветер?'],
+          en: ['What was said most recently?', 'What did they say about wind?'],
+        } });
+        bindQuestion(question, { signal, endpoint: hostedOrigin + '/v1/ask', scope,
+          render: data => radioAnswer(data, scope.station) });
+      } else if (scope.station !== station) {
+        $('#speech-question', host).dispatchEvent(new Event('input'));
+        cues.scrollTop = 0;
+      }
+      scope.station = station;
+      showPassages(rows);
+      $('.transcript small', host).textContent = num(segments.length);
+      const now = Date.now(), checked = Date.parse(youtube?.checked_at);
+      const fresh = (time, ttl) => time <= now + 30000 && now - time < ttl;
+      const confirmed = state !== 'offline' && youtubeWatch.test(youtube?.url) && fresh(checked, 300000) &&
+        Date.parse(youtube.started_at) <= now;
+      const label = state === 'listening' && !fresh(latest, 90000) ? t('Ждём новую речь', 'Waiting for speech') : statuses[state];
+      const message = `<strong>${station} · EN</strong><span>${label}</span>`;
+      if (status.innerHTML !== message) status.innerHTML = message;
+      const sources = link(stationPage(station), 'Bemidji WX') + (confirmed
+        ? link(youtube.url, t('YouTube · В эфире', 'YouTube · Live')) : '');
+      if (links.innerHTML !== sources) links.innerHTML = sources;
+      clearTimeout(expiry);
+      clearTimeout(videoExpiry);
+      expiry = setTimeout(reset, 30000);
+      if (confirmed) videoExpiry = setTimeout(() => links.lastElementChild?.remove(), checked + 300000 - now);
+    } catch {
+      if (!signal.aborted) reset();
+    } finally {
+      pending = false;
+    }
+  }
+  poll();
+  const interval = setInterval(poll, 12000);
+  signal.addEventListener('abort', () => {
+    clearInterval(interval);
+    clearTimeout(expiry);
+    clearTimeout(videoExpiry);
+  }, { once: true });
+}
+
 export function speech(id) {
+  const live = id === 'live';
   const mature = id === 'casino';
   const key = mature ? 'casino' : 'godot';
   const controller = new AbortController();
   const { signal } = controller;
-  main.innerHTML = title(speechLabel, t(
+  main.innerHTML = title(speechLabel, live ? t(
+    'Распознаём звук радиостанции, которая также вещает на YouTube. Аудио не сохраняем.',
+    'We transcribe a radio feed also broadcast on YouTube. Audio is not archived.',
+  ) : t(
     'Две открытые записи конференций. Нажмите на время, чтобы услышать фрагмент.',
     'Two open conference recordings. Select a timestamp to hear the original passage.',
   ), `<a class="source" href="#live">${ico('left')}${t('К эфирам', 'Back to streams')}</a>`) +
     `<div class="providers speech-tabs">
-      <a class="primary" href="#speech" ${mature ? '' : 'aria-current="page"'}>GodotFest</a>
+      <a class="primary" href="#speech" ${live || mature ? '' : 'aria-current="page"'}>GodotFest</a>
       <a class="primary" href="#speech/casino" ${mature ? 'aria-current="page"' : ''}>${t('Игры для казино', 'Casino games')} · 18+</a>
+      <a class="primary" href="#speech/live" ${live ? 'aria-current="page"' : ''}>${ico('live', 16)}${t('Радио NOAA', 'NOAA Radio')}</a>
     </div><div id="speech"></div>`;
   const host = $('#speech');
   async function open() {
@@ -161,7 +298,11 @@ export function speech(id) {
       $('button', host).onclick = open;
     }
   }
-  if (mature) {
+  if (live) {
+    if (hostedEngine) radio(host, signal);
+    else host.innerHTML = `<p class="note">${t('Радио доступно в', 'Radio is available in the')}
+      ${link(`https://troyanoff97.github.io/riverscope-engine/?lang=${lang}#speech/live`, t('публичной версии', 'public version'))}.</p>`;
+  } else if (mature) {
     host.innerHTML = `<div class="age-prompt panel"><p>${t(
       'Доклад о разработке игр для казино доступен только совершеннолетним.',
       'This talk on casino game development is for adults only.',

@@ -9,6 +9,10 @@
   white-space: nowrap;
   padding: 9px 6px;
 }
+.speech-tabs a {
+  display: inline-flex;
+  align-items: center;
+}
 .speech-tabs a[aria-current] {
   color: #121810;
   background: var(--lime);
@@ -122,4 +126,34 @@
   .transcript input {
     font-size: 16px;
   }
+}
+.radio-link {
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+.radio .recording p {
+  line-height: 1.6;
+}
+.radio .speech-links {
+  align-items: center;
+}
+.radio time {
+  color: var(--lime);
+  font: 13px/1.6 var(--mono);
+}
+.radio .cues {
+  margin-top: 12px;
+  outline-offset: 2px;
+  overflow-anchor: none;
+}
+.radio .cues > div {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.radio .cues p {
+  margin-top: 4px;
 }

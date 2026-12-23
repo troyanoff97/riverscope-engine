@@ -15,10 +15,11 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import inference, preview, speech, streams
+from . import inference, preview, radio, speech, streams
 
 EXPORTS = Path(__file__).resolve().parents[1] / "web" / "data"
 MODEL = "Qwen2.5 0.5B"
+transcript = radio.Transcript()
 PERIODS = {"kick": 300, "youtube": 300}
 PAIRS = [(p, t) for p in PERIODS for t in ("cs2", "poker", "casino")]
 locks = {pair: threading.Lock() for pair in PAIRS}
@@ -30,7 +31,8 @@ logger = logging.getLogger("uvicorn.error")
 class Question(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     question: str = Field(min_length=2, max_length=180)
-    domain: Literal["all", "streams", "archive", "speech"] = "all"
+    domain: Literal["all", "streams", "archive", "speech", "radio"] = "all"
+    station: radio.Station | None = None
     recording: speech.Recording | None = None
     provider: streams.Provider | None = None
     topic: streams.Topic | None = None
@@ -41,8 +43,10 @@ class Question(BaseModel):
     def check_scope(self):
         if (self.domain == "speech") != (self.recording is not None):
             raise ValueError("Choose a recording for speech questions only")
-        if self.recording and (self.topic or self.provider):
-            raise ValueError("Speech questions target a recording, not a live feed")
+        if (self.domain == "radio") != (self.station is not None):
+            raise ValueError("Choose a receiver for radio questions only")
+        if (self.recording or self.station) and (self.topic or self.provider):
+            raise ValueError("Transcripts are scoped to a single source")
         return self
 
 
@@ -91,6 +95,10 @@ async def lifespan(_):
     stop = threading.Event()
     worker = threading.Thread(target=collect, args=(stop,), daemon=True)
     worker.start()
+    if model := os.getenv("RIVERSCOPE_RADIO_MODEL"):
+        threading.Thread(
+            target=radio.listen, args=(stop, model, streams.COLLECTORS["local"], transcript), daemon=True
+        ).start()
     try:
         yield
     finally:
@@ -106,6 +114,11 @@ def ready():
             return client.get("http://127.0.0.1:18081/health").status_code == 200
     except httpx.HTTPError:
         return False
+
+
+@app.get("/v1/radio")
+def radio_feed():
+    return transcript.snapshot()
 
 
 @app.get("/v1/index")
@@ -127,6 +140,8 @@ def refresh():
 
 def retrieve(body):
     q = body.question
+    if body.domain == "radio":
+        return transcript.search(body.station, q)
     if body.domain == "speech":
         return speech.search(EXPORTS, body.recording, q, body.mature)
     if body.domain == "archive" or (
@@ -155,7 +170,7 @@ def retrieve(body):
 def answer(body, docs):
     if not docs:
         return {"mode": "no evidence", "answer": "", "sources": []}
-    if body.domain == "speech":
+    if body.domain in ("speech", "radio"):
         return speech.answer(body, docs)
     if "provider" in docs[0]:
         candidates = [d for d in docs if d["provider"] == docs[0]["provider"]]

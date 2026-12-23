@@ -70,7 +70,8 @@ export function streams(_data, id, selectedTopic) {
         'Задайте вопрос о трансляциях Kick или о видео и эфирах YouTube.',
         'Ask about Kick streams or YouTube uploads and live streams.',
       ),
-      `<a id="speech-link" class="source" href="#speech">${ico('sound')}${speechLabel}</a>
+      `<a class="source radio-link" href="#speech/live">${ico('live')}${t('Радио NOAA', 'NOAA Radio')}</a>
+       <a id="speech-link" class="source" href="#speech">${ico('sound')}${speechLabel}</a>
        <label class="select"><select id="topic" aria-label="${t('Тема', 'Topic')}">${Object.entries(
         topics,
       )
