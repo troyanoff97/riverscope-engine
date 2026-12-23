@@ -1,7 +1,8 @@
 import { $, main, esc, safe, title, link, ico } from './base.js';
 import { locale, t } from './i18n.js';
+import { evidenceBox, localEngine } from './evidence.js';
 
-export const origin = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+export const origin = localEngine
   ? 'http://' + location.hostname + ':8080'
   : 'https://riverscope-collector.onrender.com';
 export const platforms = { kick: 'Kick', youtube: 'YouTube' };
@@ -28,10 +29,10 @@ export function timestamp(value) {
   return Number.isFinite(+date) ? utc.format(date) + ' UTC' : '—';
 }
 
-function tile(x) {
+function tile(x, offline) {
   return `<a class="tile panel" rel="noopener noreferrer" target="_blank" href="${safe(x.url)}">
- ${x.thumbnail ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" width="320" height="180" src="${safe(x.thumbnail)}">` : ''}
- <small>${x.live ? t('В ЭФИРЕ · ', 'LIVE · ') : ''}${x.mature ? '18+ · ' : ''}${esc(x.channel)} ↗</small><b>${esc(x.title)}</b></a>`;
+ ${x.thumbnail && !offline ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" width="320" height="180" src="${safe(x.thumbnail)}">` : ''}
+ <small>${x.live && !offline ? t('В ЭФИРЕ · ', 'LIVE · ') : ''}${x.mature ? '18+ · ' : ''}${esc(x.channel)}${x.language ? ' · ' + esc(x.language.toUpperCase()) : ''} ↗</small><b>${esc(x.title)}</b></a>`;
 }
 
 export function streams(_data, id) {
@@ -39,13 +40,13 @@ export function streams(_data, id) {
     topic = provider === 'kick' ? 'cs2' : 'poker',
     age = false,
     version = 0;
-  let current;
+  let current, expiry;
   main.innerHTML =
     title(
       t('Трансляции и видео', 'Streams & videos'),
       t(
-        'Выберите платформу и тему. Видео откроется на сайте платформы.',
-        'Choose a platform and topic. Open each video on its original site.',
+        'Выберите тему и найдите эфир или публикацию по данным площадки.',
+        'Choose a topic and find a stream or upload using platform metadata.',
       ),
       `<label class="select"><select id="topic" aria-label="${t('Тема', 'Topic')}">${Object.entries(
         topics,
@@ -57,7 +58,7 @@ export function streams(_data, id) {
       platforms,
     )
       .map(([p, name]) => `<button data-id="${p}">${name}</button>`)
-      .join('')}</div><div id="streamlist" aria-live="polite"></div>
+      .join('')}<button id="refresh-feed" aria-label="${t('Обновить ленту', 'Refresh feed')}">${ico('restart', 16)}<span>${t('Обновить', 'Refresh')}</span></button></div><div id="streamlist"></div>
  <p class="note">${t('Платформы сами определяют доступность видео. При просмотре результатов обложки загружаются с их сайтов.', 'Each platform controls video availability. External thumbnails load when you view results.')} <a class="source" href="#sources">${t('Источники и конфиденциальность', 'Sources & privacy')}</a></p>`;
   const pane = $('#streamlist');
   function askAge(container, message) {
@@ -72,11 +73,12 @@ export function streams(_data, id) {
   }
   async function list() {
     current?.abort();
+    clearTimeout(expiry);
     const seq = ++version;
     current = new AbortController();
     const name = platforms[provider];
     document
-      .querySelectorAll('.providers button')
+      .querySelectorAll('.providers [data-id]')
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === provider)));
     if (!age && topic === 'casino') {
       pane.replaceChildren();
@@ -92,7 +94,7 @@ export function streams(_data, id) {
     const section = `<div class="section-head"><h2>${name} · ${topics[topic]}</h2></div>`;
     pane.innerHTML =
       section +
-      `<div id="entries"><p class="empty panel">${t('Запрашиваем данные у сборщика. После перерыва ответ может занять до минуты.', 'Contacting the collector… The first request after inactivity can take a minute.')}</p></div>`;
+      `<div id="entries"><p role="status" class="empty panel">${t('Запрашиваем данные у сборщика. После перерыва ответ может занять до минуты.', 'Contacting the collector… The first request after inactivity can take a minute.')}</p></div>`;
     const entries = $('#entries');
     const error = (code) => {
       const messages = {
@@ -115,18 +117,30 @@ export function streams(_data, id) {
       const message =
         messages[code] || t('Лента временно недоступна.', 'This feed is temporarily unavailable.');
       const url = category[provider][topic];
-      entries.innerHTML = `<div class="panel empty">${esc(message)} ${url ? link(url, t('Открыть ', 'Open ') + name) : ''}<p><button class="primary" id="retry">${t('Повторить', 'Retry')}</button></p></div>`;
+      entries.innerHTML = `<div class="panel empty" role="status">${esc(message)} ${url ? link(url, t('Открыть ', 'Open ') + name) : ''}<p><button class="primary" id="retry">${t('Повторить', 'Retry')}</button></p></div>`;
       $('#retry').onclick = list;
+      if (localEngine && code !== 'stale') {
+        const host = document.createElement('div');
+        entries.append(host);
+        evidenceBox(host, { source: provider }, topic, age, current.signal);
+      }
     };
     function paint(f) {
       const fetched = Date.parse(f.fetched_at);
-      if (!Number.isFinite(fetched) || Date.now() - fetched > 86400000) return error('stale');
+      const remaining = fetched + 86400000 - Date.now();
+      if (!(remaining > 0 && remaining <= 86405000) || f.source !== provider) return error('stale');
+      expiry = setTimeout(() => {
+        current.abort();
+        error('stale');
+      }, remaining);
       const items = f.items.filter((x) => age || !x.mature);
       const hidden = f.items.length - items.length;
       const mode =
         f.mode === 'atom' ? t('Лента канала', 'Channel feed') : t('API платформы', 'Provider API');
-      const cards = items.length ? `<div class="tiles">${items.map(tile).join('')}</div>` : '';
-      entries.innerHTML = `<p class="note">${mode} · ${timestamp(f.fetched_at)}</p>${cards}`;
+      const cards = items.length ? `<div class="tiles">${items.map((x) => tile(x, f.offline)).join('')}</div>` : '';
+      const label = f.offline ? t('Нет связи · сохранённая выборка', 'Offline · saved snapshot') : mode;
+      entries.innerHTML = `<p class="note" role="status">${label} · ${timestamp(f.fetched_at)}</p><div id="question-box"></div>${cards}`;
+      if (items.length || localEngine) evidenceBox($('#question-box'), f, topic, age, current.signal);
       if (hidden) {
         askAge(
           entries,
@@ -136,18 +150,23 @@ export function streams(_data, id) {
           ),
         );
       } else if (!items.length) {
-        entries.innerHTML += `<p class="note">${t('Для этой темы пока нет доступных видео.', 'No available results for this selection.')}</p>`;
+        entries.insertAdjacentHTML('beforeend', `<p class="note">${t('Для этой темы пока нет доступных видео.', 'No available results for this selection.')}</p>`);
       }
     }
     const source = `${origin}/v1/live/${provider}?topic=${topic}`;
     try {
-      const r = await fetch(source, {
+      const r = await fetch(localEngine ? 'api/streams/sync' : source, {
+        ...(localEngine && {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, topic }),
+        }),
         signal: AbortSignal.any([current.signal, AbortSignal.timeout(70000)]),
       });
       const body = await r.json();
       if (seq !== version) return;
       if (r.ok) paint(body);
-      else error(body.error);
+      else error(body.error || 'upstream_unavailable');
     } catch (err) {
       if (seq === version) error(err.name === 'TimeoutError' ? 'timeout' : '');
     }
@@ -157,7 +176,8 @@ export function streams(_data, id) {
     $('#lang').hash = location.hash;
   }
   if (id && id !== provider) updateHash();
-  document.querySelectorAll('.providers button').forEach(
+  $('#refresh-feed').onclick = list;
+  document.querySelectorAll('.providers [data-id]').forEach(
     (b) =>
       (b.onclick = () => {
         provider = b.dataset.id;
@@ -172,6 +192,7 @@ export function streams(_data, id) {
   list();
   return () => {
     version++;
+    clearTimeout(expiry);
     current?.abort();
   };
 }

@@ -26,6 +26,7 @@ jobs:
       - run: python -m pytest -q
         env:
           RIVERSCOPE_TEST_DSN: postgresql://riverscope:localtest@127.0.0.1:5432/riverscope
+      - run: node --test tests/feed-search.test.mjs
       - run: for script in web/*.js; do node --check "$script"; done
       - run: |
           docker build -t riverscope-engine .

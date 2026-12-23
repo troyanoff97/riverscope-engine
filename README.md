@@ -16,11 +16,12 @@ How did Brian Rast win the final hand of the 2023 Poker Players Championship? Ri
 | [Poker](https://troyanoff97.github.io/riverscope-engine/#poker/85) | Click the last action, then step back to the raise. Unknown cards stay hidden. | [Desktop](web/assets/replay.png) · [Mobile](docs/replay-mobile.png) |
 | [Esports](https://troyanoff97.github.io/riverscope-engine/#cs2) | Follow the surviving side through a 1v3. A round can end on the bomb timer. | [Desktop](docs/cs2.png) · [Mobile](docs/cs2-mobile.png) |
 | [Casino](https://troyanoff97.github.io/riverscope-engine/#casino/2026-11) | Switch from slots to poker. Check the result in the regulator’s workbook and PDF. | [Desktop](docs/casino.png) · [Mobile](docs/casino-mobile.png) |
+| [Streams](https://troyanoff97.github.io/riverscope-engine/#live) | Ask who is streaming CS2 in Russian, then follow the cited channel. Run Qwen locally to select evidence offline. | [Reproduce the RAG pipeline](docs/stream-rag.md) |
 | [Pipeline](https://troyanoff97.github.io/riverscope-engine/#pipeline) | Replay an interrupted transfer, an HTTP 429 and a successful range request. | [Recorded run](https://github.com/troyanoff97/riverscope-collector/blob/main/reports/loopback.json) |
 
 The explorer opens in Russian. Switch languages in the header to keep the same hand, round, month or streaming provider in view. The [source status panel](https://troyanoff97.github.io/riverscope-engine/#pipeline) reads the collector’s [runtime status](https://riverscope-collector.onrender.com/v1/status) independently of the recorded imports. It shows the last successful refresh, error category and next permitted retry when available. Restarting the collector clears this history.
 
-Press `/` to search. Try `Rast`, `Mirage 1v3` or `2024-12`. GitHub Pages serves a compact selection of real records with browser-side search. [Streams](https://troyanoff97.github.io/riverscope-engine/#live) uses the Go service on Render, which may need a minute to wake up. The default view lists [live CS2 streams on Kick](https://troyanoff97.github.io/riverscope-engine/#live/kick). Choose Poker in the topic menu to switch. The UI hides streams marked 18+ until the viewer confirms their age. [YouTube](https://troyanoff97.github.io/riverscope-engine/#live/youtube) lists recent PokerStars and ESL Counter-Strike uploads via channel feeds. Kick listings and broader YouTube search require [server credentials](https://github.com/troyanoff97/riverscope-collector#live-discovery). Broadcasts stay on the original platforms, outside the offline index and model context.
+Press `/` to search. Try `Rast`, `Mirage 1v3` or `2024-12`. GitHub Pages serves a compact selection of real records with browser-side search. [Streams](https://troyanoff97.github.io/riverscope-engine/#live) uses the Go service on Render, which may need a minute to wake up. The default view lists [live CS2 streams on Kick](https://troyanoff97.github.io/riverscope-engine/#live/kick). Choose Poker in the topic menu to switch. The UI hides streams marked 18+ until the viewer confirms their age. [YouTube](https://troyanoff97.github.io/riverscope-engine/#live/youtube) lists recent PokerStars and ESL Counter-Strike uploads via channel feeds. Kick listings and broader YouTube search require [server credentials](https://github.com/troyanoff97/riverscope-collector#live-discovery). Search the selected feed by channel, title, language or available description. [Local stream RAG](docs/stream-rag.md) indexes temporary metadata and separately imported, authorized captions. Videos stay on their platforms.
 
 ## What the import found
 
@@ -49,7 +50,9 @@ flowchart LR
     G -->|Selected passages| F
     F --> H[Local explorer]
     A -->|Short-lived platform results| E
-    A -->|Short-lived platform results| H
+    A -->|Per-feed snapshots| I[(Temporary FTS5)]
+    I --> F
+    J[Local VTT and SRT] --> F
 ```
 
 The collector can resume a validated partial transfer. Python commits each poker batch and its next ZIP member together in DuckDB. PostgreSQL independently tracks file versions and export counts. In a replay of the [ledger import](docs/ledger.md), all **31 files** retained one version each, totaling **3,355,803,564 bytes**. This includes the small PHH v1 fixture. Hand counts use v2 alone. Failed validation leaves the last published JSON intact.
@@ -106,13 +109,16 @@ curl -fsS http://127.0.0.1:8000/api/ask -H 'Content-Type: application/json' \
   -d '{"question":"How did Brian Rast win the last WSOP hand?"}'
 ```
 
-Use **Search local archive** or **Ask local model** in the local search dialog. Retrieval uses structured filters and exact IDs. The model selects evidence from the top record using a constrained JSON schema. Python validates every selected index and renders the original passages with the source. If the model is unavailable, the response identifies itself as a retrieved record. Missing evidence returns an empty source list. Stop the model with `docker compose --profile model down`.
+For Kick and YouTube, open **Streams** to index a feed. Try `Кто стримит CS2 на Kick?` or `Что опубликовал PokerStars на YouTube?`. The [stream RAG guide](docs/stream-rag.md) covers background refresh, question routing, timed captions, evidence selection, expiry and an offline test.
+
+Use **Search local archive** or **Ask local model** in the local search dialog. Retrieval uses structured filters and exact IDs. For hands, rounds and reports, the model selects evidence from the top record using a constrained JSON schema. Python validates every selected index and renders the original passages with the source. If the model is unavailable, the response identifies itself as a retrieved record. Missing evidence returns an empty source list. Stop the model with `docker compose --profile model down`.
 
 ## Verification and credits
 
 ```sh
 ruff check riverscope tests
 python -m pytest -q
+node --test tests/feed-search.test.mjs
 for script in web/*.js; do node --check "$script"; done
 ```
 

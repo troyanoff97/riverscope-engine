@@ -1,0 +1,123 @@
+.feed-ask {
+  padding: 18px 20px;
+  margin-top: 16px;
+}
+.ask-heading,
+.ask-row,
+.ask-examples,
+.feed-ask .primary,
+.feed-reply li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ask-heading,
+.ask-examples {
+  flex-wrap: wrap;
+}
+.ask-heading {
+  justify-content: space-between;
+}
+.ask-heading label {
+  font-size: 16px;
+  font-weight: 750;
+}
+.ask-heading small,
+.ask-examples button {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ask-row {
+  margin-top: 14px;
+}
+.ask-row input {
+  width: 100%;
+  border: 1px solid #44494d;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 11px 14px;
+}
+.ask-row input::placeholder {
+  color: var(--muted);
+}
+.ask-row .primary {
+  align-self: stretch;
+  flex-shrink: 0;
+  color: #101509;
+  background: var(--lime);
+}
+.ask-row .primary:hover {
+  background: #d9ff93;
+}
+.ask-examples {
+  gap: 4px 22px;
+  margin-top: 10px;
+}
+.ask-examples button {
+  padding: 4px 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #495155;
+}
+.ask-examples button:hover {
+  color: var(--lime);
+}
+.feed-reply:not(:empty) {
+  margin-top: 16px;
+  line-height: 1.55;
+}
+.feed-reply ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.feed-reply li {
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.feed-reply .ref-number {
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--lime);
+  font: 13px/1.8 var(--mono);
+}
+.feed-summary {
+  margin-top: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.feed-reply .note {
+  margin-top: 6px;
+}
+.feed-reply small {
+  display: block;
+  margin-top: 4px;
+}
+#refresh-feed {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+}
+@media (max-width: 560px) {
+  .feed-ask {
+    padding: 14px;
+  }
+  .ask-row {
+    gap: 6px;
+  }
+  .ask-row input {
+    font-size: 16px;
+    padding: 10px;
+  }
+  .ask-row .primary svg,
+  #refresh-feed span {
+    display: none;
+  }
+}
+.source-health > button {
+  margin: 10px 20px 18px;
+}

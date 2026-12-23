@@ -30,6 +30,7 @@ services:
     environment:
       DATABASE_URL: "host=postgres dbname=riverscope user=riverscope"
       PGPASSWORD: ${POSTGRES_PASSWORD}
+      RIVERSCOPE_COLLECTOR: compose
       LOCAL_LLM_URL: ${LOCAL_LLM_URL:-}
     command:
       - sh

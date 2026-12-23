@@ -3,6 +3,7 @@ import { ru, t, locale } from './i18n.js';
 import { sourceHealth } from './status.js';
 import { poker, variantName } from './poker.js';
 import { cs2, casino, pipeline } from './explore.js';
+import { attribution, localEngine } from './evidence.js';
 import { streams } from './streams.js';
 
 const tabs = {
@@ -139,8 +140,8 @@ function sources() {
     [
       t('Эфиры и видео', 'Live sources'),
       t(
-        'Прямые эфиры поступают через API Kick. Видео YouTube загружаются из официальных лент PokerStars и ESL Counter-Strike или через YouTube Data API. Сайт не хранит видеозаписи.',
-        'Live listings come from the Kick API. YouTube videos come from the official PokerStars and ESL Counter-Strike feeds or the YouTube Data API. RiverScope stores no video files.',
+        'Прямые эфиры поступают через API Kick. Видео YouTube загружаются из официальных лент PokerStars и ESL Counter-Strike или через YouTube Data API. Для поиска нужны названия, каналы, язык, даты и доступные описания. На сайте они обрабатываются во вкладке. В локальной версии открытие ленты или фоновое обновление запрашивает данные у сборщика и обновляет индекс в памяти на срок до 24 часов с момента сбора. Очистить его можно в разделе «Сбор данных». Локальная модель выбирает цитаты. Свои субтитры остаются на компьютере до удаления. Сайт не хранит видеозаписи.',
+        'Live listings come from the Kick API. YouTube videos come from the official PokerStars and ESL Counter-Strike feeds or the YouTube Data API. Search uses titles, channels, languages, dates and available descriptions in the current tab. Locally, opening a feed or running a background refresh contacts the collector and updates an in-memory index for up to 24 hours from collection. Clear it in Pipeline. The local model selects quotes. Imported captions stay on your computer until removed. RiverScope stores no video files.',
       ),
       'https://www.youtube.com/t/terms',
     ],
@@ -229,7 +230,6 @@ function searchRows(p, c, g) {
     ]),
   ];
 }
-const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
 let rows, finalHand, request;
 function filter() {
   request?.abort();
@@ -282,7 +282,7 @@ function filter() {
           `<a class="hit" href="#${esc(key)}">${ico(key.split('/')[0])}<span><strong>${esc(name)}</strong><small>${esc(sub)}</small></span>${ico('right')}</a>`,
       )
       .join('') +
-    (local && term.length > 1
+    (localEngine && term.length > 1
       ? `<div class="archive-tools"><button class="primary" id="full">${t('Поиск по полному архиву', 'Search local archive')}</button><button class="primary" id="ask">${t('Спросить локальную модель', 'Ask local model')}</button></div>`
       : '');
   if ($('#ask')) {
@@ -318,13 +318,14 @@ async function searchLocal(ask) {
     const data = await r.json();
     if (signal.aborted) return;
     if (ask) {
-      out.innerHTML = `<p class="label">${esc(t({ 'local model · extractive': 'Локальная модель · Факты из архива', 'retrieved record': 'Запись из архива', 'no evidence': 'Нет данных' }[data.mode] || data.mode, data.mode))}</p><p>${esc(evidence(data.answer))}</p>${data.sources.map((s) => `<p>${link(s.source, sourceTitle(s.title))}</p>`).join('')}`;
+      out.innerHTML = `<p class="label">${esc(t({ 'local model · extractive': 'Локальная модель · Факты из архива', 'retrieved record': 'Запись из архива', 'no evidence': 'Нет данных' }[data.mode] || data.mode, data.mode))}</p><p>${esc(data.sources[0]?.provider ? data.answer : evidence(data.answer)).replaceAll('\n', '<br>')}</p>${data.sources.map((s,i) => `<p>${link(s.source, s.provider ? `[${i + 1}] ${attribution(s)}` : sourceTitle(s.title))}</p>`).join('')}`;
       return;
     }
     out.innerHTML =
       `<p class="label">${t('Локальный архив', 'Local archive')}</p>` +
       (data
         .map((s) => {
+          if (s.provider) return `<article><p><strong>${esc(s.title)}</strong><br>${esc(s.text)}</p><p>${link(s.source, attribution(s))}</p></article>`;
           const replay = /^[a-z]+-\d+(?:-at-\d+-\d+)?$/i.test(s.id)
             ? ` · <a class="source" target="_blank" rel="noopener" href="api/hands/${encodeURIComponent(s.id)}">${t('Раздача в JSON', 'Replay JSON')} ↗</a>`
             : '';

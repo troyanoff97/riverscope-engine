@@ -1,6 +1,7 @@
 import { $, esc, ico } from './base.js';
 import { t } from './i18n.js';
 import { origin, platforms, timestamp } from './streams.js';
+import { localEngine } from './evidence.js';
 
 const states = {
   idle: t('Запросов ещё не было', 'No requests yet'),
@@ -48,13 +49,26 @@ export function sourceHealth() {
   const grid = $('.health-grid', section);
   const button = $('button', section);
   const controller = new AbortController();
+  const label = $('#health-title', section);
+  let purge;
+  if (localEngine) {
+    label.textContent = t('Индекс эфиров', 'Stream index');
+    purge = document.createElement('button');
+    purge.className = 'primary';
+    purge.textContent = t('Очистить индекс эфиров', 'Clear stream index');
+    purge.onclick = () => refresh(true);
+    purge.hidden = true;
+    section.append(purge);
+  }
 
-  async function refresh() {
+  async function refresh(clear = false) {
     button.disabled = true;
+    if (purge) purge.disabled = true;
     grid.innerHTML = cards(null, t('Проверяем…', 'Checking…'));
     let data;
     try {
-      const response = await fetch(origin + '/v1/status', {
+      const response = await fetch(localEngine ? 'api/streams' : origin + '/v1/status', {
+        method: clear && localEngine ? 'DELETE' : 'GET',
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(70000)]),
         redirect: 'error',
         cache: 'no-store',
@@ -64,12 +78,25 @@ export function sourceHealth() {
       // The archive and the platform links work independently of the collector.
     }
     if (controller.signal.aborted) return;
-    grid.innerHTML = cards(data, t('Статус недоступен', 'Status unavailable'));
+    if (localEngine && data?.feeds) {
+      grid.innerHTML = Object.entries(platforms).map(([key, name]) => {
+        const feeds = data.feeds.filter((f) => f.provider === key);
+        const rows = feeds.map((f) => {
+          const title = { cs2: 'CS2', poker: t('Покер', 'Poker'), casino: t('Казино', 'Casino') }[f.topic];
+          return `<small>${title} · ${esc(f.items)} · ${timestamp(f.fetched_at)}</small>`;
+        });
+        return `<a href="#live/${key}"><strong>${name} ${ico('right', 14)}</strong>${rows.join('') || `<small>${t('Открыть ленту для индексации', 'Open feed to index it')}</small>`}</a>`;
+      }).join('');
+      purge.hidden = !data.feeds.length;
+    } else {
+      grid.innerHTML = cards(data, t('Статус недоступен', 'Status unavailable'));
+    }
+    if (purge) purge.disabled = false;
     button.disabled = false;
   }
   // A local copy must never contact the hosted collector automatically.
   if (location.hostname === 'troyanoff97.github.io' || new URL(origin).hostname === location.hostname) {
-    button.onclick = refresh;
+    button.onclick = () => refresh();
     refresh();
   } else {
     grid.innerHTML = cards(null, t('Нет локального сборщика', 'No local collector'));
