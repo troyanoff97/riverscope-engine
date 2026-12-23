@@ -15,13 +15,15 @@ Pick **Кто сейчас в эфире?** for Kick or **Покажи посл�
 
 ## Ask about spoken words
 
+[**WPT Rolling Thunder · 18+**](https://troyanoff97.github.io/riverscope-engine/#speech/wpt) — Ask **Кто собрал стрит на ривере?** and play **02:43** to see the cards. Then try **Когда он сбросил карты?** at **07:04**. This archived excerpt from the real World Poker Tour final table has 51 aligned passages, Russian and English subtitles and links to the matching YouTube moments. See [the recording and its CC BY 3.0 review](https://commons.wikimedia.org/wiki/File:Incredibly_Unbelievable_Fold_on_the_World_Poker_Tour.webm).
+
 [**Live speech with UTC timestamps**](https://troyanoff97.github.io/riverscope-engine/#speech/live) · [Live index](https://riverscope-collector.onrender.com/v1/radio) · [Source and implementation](docs/live-radio.md)
 
 Watch a new passage appear, then ask **Что прозвучало последним?**. A shared worker transcribes a NOAA Weather Radio feed also broadcast on YouTube. The server indexes the last 15 minutes while awake. Qwen selects cited speech from that window. Radio and video delays can differ. This unofficial demo may contain errors.
 
 [Casino game development · 18+](https://troyanoff97.github.io/riverscope-engine/#speech/casino) · [Godot for web games](https://troyanoff97.github.io/riverscope-engine/#speech) · [Speech build](https://github.com/troyanoff97/riverscope-engine/actions/workflows/speech.yml)
 
-Ask **Сколько экранов у игрового автомата?** and select **Слушать 04:50** to compare the answer with Tim Stoddard's voice. Whisper small transcribed two openly licensed recordings. The published sample contains 173 timestamped passages in English with Russian translations. Search runs against the spoken text. Qwen returns evidence IDs and the server resolves them to passages. Audio plays from the conference archive. The [source and licensing notes](docs/speech.md) describe review and publication. A [separate worker](docs/speech-live.md) accepts audio chunks from an authorized encoder.
+Ask **Сколько экранов у игрового автомата?** and select **Слушать 04:50** to compare the answer with Tim Stoddard's voice. Whisper small transcribed three openly licensed recordings. The published sample contains 224 timestamped passages in English with Russian translations. Search runs against the spoken text. Qwen returns evidence IDs and the server resolves them to passages. Playback uses the conference archive or the WPT recording hosted on Wikimedia Commons. The [source and licensing notes](docs/speech.md) describe review and publication. A [separate worker](docs/speech-live.md) accepts audio chunks from an authorized encoder.
 
 ## A one-minute tour
 

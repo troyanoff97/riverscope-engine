@@ -157,3 +157,52 @@
 .radio .cues p {
   margin-top: 4px;
 }
+.wpt .recording {
+  scroll-margin-top: 12px;
+}
+.wpt .recording video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #060708;
+  border-radius: 8px;
+  margin-top: 14px;
+}
+.wpt video::cue {
+  background-color: rgb(0 0 0 / 76%);
+}
+@media (max-width: 480px) {
+  .wpt video:not(:fullscreen)::cue {
+    font-size: 12px;
+  }
+}
+.wpt .feed-ask,
+.wpt .note:first-child {
+  margin-top: 0;
+}
+.wpt .transcript {
+  margin-top: 16px;
+}
+.video-cue {
+  display: flex;
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+}
+.video-cue button {
+  border: 0;
+}
+.video-cue a {
+  justify-content: center;
+  min-width: 32px;
+  min-height: 48px;
+  color: var(--muted);
+}
+.video-cue a:hover {
+  color: var(--lime);
+}
+@media (min-width: 801px) and (min-height: 620px) {
+  .wpt .recording {
+    position: sticky;
+    top: 12px;
+  }
+}

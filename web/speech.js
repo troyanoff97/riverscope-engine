@@ -4,6 +4,10 @@ import { bindQuestion, clock, hostedEngine, hostedOrigin } from './evidence.js';
 
 export const speechLabel = t('Речь с таймкодами', 'Timestamped speech');
 const lang = t('ru', 'en');
+const wptFile = 'Incredibly_Unbelievable_Fold_on_the_World_Poker_Tour.webm';
+const wptVideo = 'https://upload.wikimedia.org/wikipedia/commons/f/fd/' + wptFile;
+const wptPoster = `https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/${wptFile}/960px-${wptFile}.jpg`;
+const wptLabel = t('Покер WPT · 18+', 'WPT Poker · 18+');
 const youtubeWatch = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/;
 
 function passage(doc) {
@@ -26,7 +30,7 @@ function quotes(data, recording) {
         start < 0 || start >= recording.duration) throw Error('Invalid transcript reference');
     return `<li><span class="ref-number">[${i + 1}]</span><div>
       <p>${passage(doc)}</p><div class="speech-links">
-        <button type="button" data-seek="${start}">${ico('play', 14)}${t('Слушать', 'Listen')} ${clock(start)}</button>
+        <button type="button" data-seek="${start}">${ico('play', 14)}${recording.id === 'wpt' ? t('Смотреть', 'Watch') : t('Слушать', 'Listen')} ${clock(start)}</button>
         ${link(url, 'YouTube')}
       </div></div></li>`;
   }).join('')}</ol>`;
@@ -34,6 +38,9 @@ function quotes(data, recording) {
 
 function ask(recording) {
   const live = recording.id === 'live';
+  const wpt = recording.id === 'wpt';
+  const placeholder = live ? t('О чём говорили?', 'Ask about recent passages')
+    : wpt ? t('Вопрос о раздаче', 'Ask about this hand') : t('О чём говорил спикер?', 'What did the speaker say?');
   if (!hostedEngine) return `<p class="note">${t(
     'Поиск по тексту работает в браузере. Для вопросов модели откройте',
     'Text search runs in your browser. To ask the model, open the',
@@ -41,48 +48,77 @@ function ask(recording) {
     t('публичную версию', 'public version'))}.</p>`;
   return `<form class="feed-ask panel">
     <div class="ask-heading"><label for="speech-question"><span class="rag-mark">${ico('layers', 15)} RAG</span>
-      ${live ? t('Вопрос по эфиру', 'Ask about the broadcast') : t('Вопрос по записи', 'Ask about the recording')}</label></div>
+      ${live ? t('Вопрос по эфиру', 'Ask about the broadcast') :
+        wpt ? t('Вопрос по раздаче', 'Ask about the hand') : t('Вопрос по записи', 'Ask about the recording')}</label></div>
     <p class="ask-help">${live ? t(
       'Ищем в последних 15 минутах эфира. Цитаты на английском. Для точного поиска попробуйте wind или temperature.',
       'Search the last 15 minutes of speech. Answers quote the original English. Try wind or temperature.',
+    ) : wpt ? t(
+      'Нажмите на время в цитате, чтобы увидеть этот момент раздачи.',
+      'Select a timestamp in a quote to watch that moment in the hand.',
     ) : t(
       'Спросите по-русски или по-английски. Модель подберёт цитаты с таймкодами.',
       'Ask in English or Russian. The model will select passages in the original language.',
     )}</p>
     <div class="ask-row"><input id="speech-question" type="search" autocomplete="off" minlength="2" maxlength="180"
-      required placeholder="${live ? t('О чём говорили?', 'Ask about recent passages') : t('О чём говорил спикер?', 'What did the speaker say?')}">
+      required placeholder="${placeholder}">
       <button type="submit" class="primary">${ico('search', 16)}${t('Спросить', 'Ask')}</button></div>
     <div class="ask-examples">${recording.questions[lang].map(q => `<button type="button">${esc(q)}</button>`).join('')}</div>
     <div class="feed-reply" role="status"></div>
   </form>`;
 }
 
+function subtitles(media, segments) {
+  if (!window.VTTCue) return;
+  for (const code of ['en', 'ru']) {
+    const russian = code === 'ru';
+    const track = media.addTextTrack(russian ? 'subtitles' : 'captions', russian ? 'Русский' : 'English', code);
+    for (const segment of segments) {
+      const text = russian ? segment.translation || segment.text : segment.text;
+      const cue = new VTTCue(segment.start_seconds, segment.end_seconds,
+        text.replaceAll('&', '&amp;').replaceAll('<', '&lt;'));
+      cue.line = 0; // Keep captions at the top, clear of cards and chip counts.
+      track.addCue(cue);
+    }
+    track.mode = code === lang ? 'showing' : 'disabled';
+  }
+}
+
 function player(host, recording, signal) {
   const { segments, audio, source, duration } = recording;
-  if (!/^https:\/\/cdn\.media\.ccc\.de\/events\/[\w./-]+\.mp3$/.test(audio) ||
-      !youtubeWatch.test(source) ||
-      !Number.isFinite(duration) || !segments.length) throw Error('Invalid recording');
+  const video = recording.id === 'wpt';
+  const validMedia = video ? audio === wptVideo && source === 'https://www.youtube.com/watch?v=InFMhKlDIxU'
+    : /^https:\/\/cdn\.media\.ccc\.de\/events\/[\w./-]+\.mp3$/.test(audio) && youtubeWatch.test(source);
+  if (!validMedia || !Number.isFinite(duration) || !segments.length) throw Error('Invalid recording');
   const translated = lang === 'ru' && segments.some(s => s.translation);
   const filterLabel = translated ? 'Поиск по переводу и оригиналу' : t('Поиск по английскому тексту', 'Search the English transcript');
-  host.innerHTML = `<div class="speech-grid"><div>
-    <section class="panel recording">
-      <div class="feed-status"><span>${esc(recording.channel)}</span><span>${clock(duration)} · EN</span></div>
-      <h2 lang="en">${esc(recording.title)}</h2><p>${esc(recording.author)}</p>
-      <audio controls preload="none" aria-label="${esc(recording.title)}" src="${safe(audio)}"></audio>
+  const playerCard = `<section class="panel recording">
+      <div class="feed-status"><span>${video ? t('Архив', 'Archive') + ' · ' + esc(recording.author) : esc(recording.channel)}</span>
+        <span>${clock(video ? Math.round(duration) : duration)} · EN</span></div>
+      ${video ? `<h2>WPT Rolling Thunder 2018</h2>
+        <p>${t('Иэн Стайнман против Джо Маккиена', 'Ian Steinman vs. Joe McKeehen')}</p>
+        <video controls playsinline preload="metadata" aria-label="${esc(recording.title)}" poster="${wptPoster}" src="${safe(audio)}"></video>`
+      : `<h2 lang="en">${esc(recording.title)}</h2><p>${esc(recording.author)}</p>
+        <audio controls preload="none" aria-label="${esc(recording.title)}" src="${safe(audio)}"></audio>`}
       <div class="ask-error" role="status"></div>
-      <div class="speech-links">${link(recording.original, t('Оригинал', 'Original'))}
+      <div class="speech-links">${link(recording.original, video ? 'Wikimedia' : t('Оригинал', 'Original'))}
         ${link(source, 'YouTube')} ${link(recording.license_url, recording.license)}</div>
-    </section>
-    ${ask(recording)}
-  </div>
-  <section class="panel transcript">
+    </section>`;
+  const transcript = `<section class="panel transcript">
     <h2>${t('Расшифровка', 'Transcript')} <small>${num(segments.length)}</small></h2>
-    <p class="ask-help">${t(translated ? 'Whisper распознал речь. В тексте и машинном переводе возможны ошибки.' :
+    <p class="ask-help">${video ? t(
+      'Комментарии на английском с русским переводом. В автоматическую расшифровку и перевод внесены правки.',
+      'English commentary with optional Russian subtitles. Automatic transcription and translation with edits.',
+    ) : t(translated ? 'Whisper распознал речь. В тексте и машинном переводе возможны ошибки.' :
       'Whisper распознал речь автоматически. Возможны ошибки.', 'Whisper transcript with selected edits. Errors are possible.')}</p>
     <label class="filter">${ico('search', 16)}<input type="search" aria-label="${filterLabel}" placeholder="${filterLabel}"></label>
     <div class="cues"></div>
-  </section></div>`;
-  const media = $('audio', host);
+  </section>`;
+  host.innerHTML = video
+    ? `<div class="speech-grid wpt">${playerCard}<div>${ask(recording)}${transcript}</div></div>`
+    : `<div class="speech-grid"><div>${playerCard}${ask(recording)}</div>${transcript}</div>`;
+  const media = $('audio, video', host);
+  if (video) subtitles(media, segments);
   const filter = $('.filter input', host);
   const cues = $('.cues', host);
   const error = $('.ask-error', host);
@@ -90,10 +126,15 @@ function player(host, recording, signal) {
     const query = filter.value.trim().toLowerCase();
     const matches = segments.filter(s => s.text.toLowerCase().includes(query) ||
       (translated && s.translation?.toLowerCase().includes(query)));
-    cues.innerHTML = matches.map(s =>
-      `<button data-seek="${esc(s.start_seconds)}" data-end="${esc(s.end_seconds)}"><span>${ico('play', 13)}${clock(s.start_seconds)}</span>
-       <span>${passage(s)}</span></button>`,
-    ).join('') || `<p class="empty" role="status">${t('Совпадений нет.', 'No matches.')}</p>`;
+    cues.innerHTML = matches.map(s => {
+      const start = s.start_seconds;
+      const cue = `<button data-seek="${esc(start)}" data-end="${esc(s.end_seconds)}"><span>${ico('play', 13)}${clock(start)}</span>
+        <span>${passage(s)}</span></button>`;
+      if (!video) return cue;
+      const label = `YouTube · ${clock(start)}`;
+      return `<div class="video-cue">${cue}<a class="source" title="${label}" aria-label="${label}" target="_blank"
+        rel="noopener noreferrer" href="${safe(source + '&t=' + Math.floor(start) + 's')}">${ico('external', 16)}</a></div>`;
+    }).join('') || `<p class="empty" role="status">${t('Совпадений нет.', 'No matches.')}</p>`;
     cues.scrollTop = 0;
   }
   show();
@@ -103,11 +144,12 @@ function player(host, recording, signal) {
     const current = $('[aria-current]', cues);
     if (current && time >= +current.dataset.seek && time < +current.dataset.end) return;
     current?.removeAttribute('aria-current');
-    const row = [...cues.children].find(c => time >= +c.dataset.seek && time < +c.dataset.end);
+    const row = [...cues.querySelectorAll('button')].find(c => time >= +c.dataset.seek && time < +c.dataset.end);
     row?.setAttribute('aria-current', 'time');
   };
   media.onerror = () => {
-    error.textContent = t('Аудио недоступно. Откройте оригинал.', 'Audio unavailable. Open the original.');
+    error.textContent = video ? t('Видео недоступно. Откройте запись на YouTube.', 'Video unavailable. Open the recording on YouTube.')
+      : t('Аудио недоступно. Откройте оригинал.', 'Audio unavailable. Open the original.');
   };
   host.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-seek]');
@@ -120,6 +162,7 @@ function player(host, recording, signal) {
       const cue = $(`button[data-seek="${button.dataset.seek}"]`, cues);
       if (cue) cues.scrollTop += cue.getBoundingClientRect().top - cues.getBoundingClientRect().top;
     }
+    if (video) media.scrollIntoView({ block: 'nearest' });
     media.currentTime = Number(button.dataset.seek);
     media.play().catch(err => {
       if (!signal.aborted && err.name !== 'AbortError') media.onerror();
@@ -132,7 +175,7 @@ function player(host, recording, signal) {
   }, { once: true });
   if (hostedEngine) bindQuestion(host, {
     signal, endpoint: hostedOrigin + '/v1/ask',
-    scope: { domain: 'speech', recording: recording.id, mature: recording.id === 'casino' },
+    scope: { domain: 'speech', recording: recording.id, mature: video || recording.id === 'casino' },
     render: data => quotes(data, recording),
   });
 }
@@ -266,20 +309,25 @@ function radio(host, signal) {
 
 export function speech(id) {
   const live = id === 'live';
-  const mature = id === 'casino';
-  const key = mature ? 'casino' : 'godot';
+  const wpt = id === 'wpt';
+  const mature = wpt || id === 'casino';
+  const key = mature ? id : 'godot';
   const controller = new AbortController();
   const { signal } = controller;
   main.innerHTML = title(speechLabel, live ? t(
     'Распознаём звук радиостанции, которая также вещает на YouTube. Аудио не сохраняем.',
     'We transcribe a radio feed also broadcast on YouTube. Audio is not archived.',
+  ) : wpt ? t(
+    'Фрагмент трансляции с финального стола WPT. Выберите таймкод или задайте вопрос о раздаче.',
+    'Archived clip from a WPT final table. Pick a timestamp or ask about the hand.',
   ) : t(
-    'Две открытые записи конференций. Нажмите на время, чтобы услышать фрагмент.',
-    'Two open conference recordings. Select a timestamp to hear the original passage.',
+    'Выберите запись и нажмите на время, чтобы услышать фрагмент.',
+    'Choose a recording and select a timestamp to hear the original passage.',
   ), `<a class="source" href="#live">${ico('left')}${t('К эфирам', 'Back to streams')}</a>`) +
     `<div class="providers speech-tabs">
       <a class="primary" href="#speech" ${live || mature ? '' : 'aria-current="page"'}>GodotFest</a>
-      <a class="primary" href="#speech/casino" ${mature ? 'aria-current="page"' : ''}>${t('Игры для казино', 'Casino games')} · 18+</a>
+      <a class="primary" href="#speech/wpt" ${wpt ? 'aria-current="page"' : ''}>${wptLabel}</a>
+      <a class="primary" href="#speech/casino" ${id === 'casino' ? 'aria-current="page"' : ''}>${t('Игры для казино', 'Casino games')} · 18+</a>
       <a class="primary" href="#speech/live" ${live ? 'aria-current="page"' : ''}>${ico('live', 16)}${t('Радио NOAA', 'NOAA Radio')}</a>
     </div><div id="speech"></div>`;
   const host = $('#speech');
@@ -290,7 +338,8 @@ export function speech(id) {
       if (signal.aborted) return;
       if (recording.id !== key) throw Error('Wrong recording');
       player(host, recording, signal);
-      if (mature) $('audio', host).focus({ preventScroll: true });
+      if (mature) $('audio, video', host).focus({ preventScroll: true });
+      if (wpt && matchMedia('(max-width: 800px)').matches) $('.recording', host).scrollIntoView();
     } catch {
       if (signal.aborted) return;
       host.innerHTML = `<p class="empty" role="status">${t('Не удалось открыть запись.', 'Could not open recording.')}
@@ -303,7 +352,10 @@ export function speech(id) {
     else host.innerHTML = `<p class="note">${t('Радио доступно в', 'Radio is available in the')}
       ${link(`https://troyanoff97.github.io/riverscope-engine/?lang=${lang}#speech/live`, t('публичной версии', 'public version'))}.</p>`;
   } else if (mature) {
-    host.innerHTML = `<div class="age-prompt panel"><p>${t(
+    host.innerHTML = `<div class="age-prompt panel"><p>${wpt ? t(
+      'Архив WPT Rolling Thunder 2018 доступен с 18 лет. После подтверждения браузер загрузит видео с Wikimedia Commons.',
+      'The WPT Rolling Thunder 2018 archive is for adults only. After confirmation your browser loads video from Wikimedia Commons.',
+    ) : t(
       'Доклад о разработке игр для казино доступен только совершеннолетним.',
       'This talk on casino game development is for adults only.',
     )}</p><button class="primary" id="age">${t('Мне 18 лет или больше', 'I am 18 or older')}</button></div>`;

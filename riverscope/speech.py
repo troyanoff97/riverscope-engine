@@ -4,11 +4,12 @@ import json
 import re
 import sqlite3
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, get_args
 
 from . import inference, streams
 
-Recording = Literal["godot", "casino"]
+Recording = Literal["godot", "casino", "wpt"]
+ADULT = {"casino", "wpt"}
 
 _QUESTION_WORDS = """
 расскажи рассказывает говорили сказано сообщает упоминается говорил упомянул спикер спикера автор
@@ -40,7 +41,7 @@ def terms(question):
     return list(dict.fromkeys(words))
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=len(get_args(Recording)))
 def index(root, recording):
     data = json.loads((root / "speech" / f"{recording}.json").read_text(encoding="utf-8"))
     if data["id"] != recording:
@@ -59,9 +60,16 @@ def index(root, recording):
 
 
 def search(root, recording, question, mature):
-    if recording not in ("godot", "casino") or (recording == "casino" and not mature):
+    if recording not in get_args(Recording) or (recording in ADULT and not mature):
         return []
     keys = terms(question)
+    if recording == "wpt":
+        # A completed action differs from a commentator considering a possible fold.
+        filler = {"случилос", "произошло", "комментатор", "была", "сделал", "hit"}
+        aliases = {"иэна": "иэн", "фишек": "фиш", "королей": "корол"}
+        if {"когда", "when"}.intersection(tokens(question)):
+            aliases.update({"fold": "folded", "фолд": "сбросил"})
+        keys = list(dict.fromkeys(aliases.get(t, t) for t in keys if t not in filler))
     if not keys:
         return []
     data, db = index(root, recording)

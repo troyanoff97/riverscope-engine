@@ -42,5 +42,27 @@
         "What problems occurred on iOS?"
       ]
     }
+  },
+  "wpt": {
+    "title": "Incredibly Unbelievable Fold on the World Poker Tour",
+    "author": "World Poker Tour",
+    "channel": "WPT Rolling Thunder 2018",
+    "source": "https://www.youtube.com/watch?v=InFMhKlDIxU",
+    "original": "https://commons.wikimedia.org/wiki/File:Incredibly_Unbelievable_Fold_on_the_World_Poker_Tour.webm",
+    "audio": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Incredibly_Unbelievable_Fold_on_the_World_Poker_Tour.webm",
+    "sha256": "5d0d3f43e883affe89413562a60a5f11ec7aa69afc295defd211db25f51b4f79",
+    "language": "en",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0/",
+    "questions": {
+      "ru": [
+        "Кто собрал стрит на ривере?",
+        "Когда он сбросил карты?"
+      ],
+      "en": [
+        "Who hit Broadway on the river?",
+        "When did he fold?"
+      ]
+    }
   }
 }

@@ -108,7 +108,9 @@ export function streams(_data, id, selectedTopic) {
     document
       .querySelectorAll('.providers [data-id]')
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === provider)));
-    $('#speech-link').setAttribute('href', topic === 'casino' ? '#speech/casino' : '#speech');
+    const speech = $('#speech-link');
+    speech.href = topic === 'poker' ? '#speech/wpt' : topic === 'casino' ? '#speech/casino' : '#speech';
+    speech.innerHTML = ico('sound') + (topic === 'poker' ? t('Архив WPT · 18+', 'WPT Archive · 18+') : speechLabel);
     const restricted = !age && topic === 'casino';
     $('#refresh-feed').disabled = restricted;
     if (restricted) {

@@ -59,15 +59,38 @@ def recognize(model, path: Path, language: str | None):
     )
 
 
+def validate_license(spec, copyright_tag):
+    # The WPT WebM has no embedded license. The Commons review covers this
+    # exact copy, whose SHA-256 is verified before reading any media.
+    if spec["audio"].endswith(".webm"):
+        name = "Incredibly_Unbelievable_Fold_on_the_World_Poker_Tour.webm"
+        if (
+            spec["original"] == "https://commons.wikimedia.org/wiki/File:" + name
+            and spec["audio"] == "https://upload.wikimedia.org/wikipedia/commons/f/fd/" + name
+            and spec["license_url"] == "https://creativecommons.org/licenses/by/3.0/"
+            and spec["source"] == "https://www.youtube.com/watch?v=InFMhKlDIxU"
+            and spec["author"] == "World Poker Tour"
+            and not copyright_tag
+        ):
+            return
+    elif copyright_tag.replace("http:", "https:").rstrip("/").endswith(spec["license_url"].rstrip("/")):
+        return
+    raise ValueError("Check source license")
+
+
 def build(recording, output, model, directory):
     """Build public site assets only from reviewed, checksum-pinned originals."""
     import av
 
     manifest = json.loads((ROOT / "docs/speech-sources.json").read_text(encoding="utf-8"))
     spec = manifest[recording]
-    path = directory / f"{recording}.mp3"
+    path = directory / (recording + Path(spec["audio"]).suffix)
     if not path.exists():
-        with urllib.request.urlopen(spec["audio"], timeout=90) as source, path.open("wb") as audio:
+        request = urllib.request.Request(
+            spec["audio"],
+            headers={"User-Agent": "RiverScope/1.0 (https://github.com/troyanoff97/riverscope-engine)"},
+        )
+        with urllib.request.urlopen(request, timeout=90) as source, path.open("wb") as audio:
             copyfileobj(source, audio)
     with path.open("rb") as audio:
         if file_digest(audio, "sha256").hexdigest() != spec["sha256"]:
@@ -75,9 +98,7 @@ def build(recording, output, model, directory):
                 "New audio version, review its origin, timing and license before publishing"
             )
     with av.open(str(path)) as audio:
-        license_id = audio.metadata.get("copyright", "").replace("http:", "https:").rstrip("/")
-        if not license_id.endswith(spec["license_url"].rstrip("/")):
-            raise ValueError("Check source license")
+        validate_license(spec, audio.metadata.get("copyright", ""))
         duration = audio.duration / av.time_base
     rows = [
         {"start_seconds": start, "end_seconds": min(stop, duration), "text": text}
@@ -103,7 +124,7 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("recording", choices=("casino", "godot"))
+    parser.add_argument("recording", choices=("casino", "godot", "wpt"))
     parser.add_argument("--output", type=Path, default=ROOT / "web/data/speech")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as directory:

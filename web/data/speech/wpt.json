@@ -1,0 +1,387 @@
+{
+  "title": "Incredibly Unbelievable Fold on the World Poker Tour",
+  "author": "World Poker Tour",
+  "channel": "WPT Rolling Thunder 2018",
+  "source": "https://www.youtube.com/watch?v=InFMhKlDIxU",
+  "original": "https://commons.wikimedia.org/wiki/File:Incredibly_Unbelievable_Fold_on_the_World_Poker_Tour.webm",
+  "audio": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Incredibly_Unbelievable_Fold_on_the_World_Poker_Tour.webm",
+  "sha256": "5d0d3f43e883affe89413562a60a5f11ec7aa69afc295defd211db25f51b4f79",
+  "language": "en",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/",
+  "questions": {
+    "ru": [
+      "Кто собрал стрит на ривере?",
+      "Когда он сбросил карты?"
+    ],
+    "en": [
+      "Who hit Broadway on the river?",
+      "When did he fold?"
+    ]
+  },
+  "id": "wpt",
+  "duration": 447.521,
+  "model": "Systran/faster-whisper-small",
+  "revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "segments": [
+    {
+      "start_seconds": 9.06,
+      "end_seconds": 12.2,
+      "text": "It's not a bad place to call home. It is a very nice place.",
+      "translation": "Неплохое место, чтобы здесь жить. Очень приятное место.",
+      "edited": true
+    },
+    {
+      "start_seconds": 23.81,
+      "end_seconds": 25.53,
+      "text": "Couple of cowboys here for Ian.",
+      "translation": "У Иэна Стайнмана на руках два короля — пара «ковбоев».",
+      "edited": true
+    },
+    {
+      "start_seconds": 32.62,
+      "end_seconds": 33.8,
+      "text": "Get sneaky with the limp?",
+      "translation": "Схитрит и зайдёт лимпом?",
+      "edited": true
+    },
+    {
+      "start_seconds": 36.73,
+      "end_seconds": 40.67,
+      "text": "We're going to go with the normal raise.",
+      "translation": "Обычный рейз.",
+      "edited": true
+    },
+    {
+      "start_seconds": 46.95,
+      "end_seconds": 48.69,
+      "text": "Joe is going to at least call.",
+      "translation": "Джо как минимум сделает колл.",
+      "edited": true
+    },
+    {
+      "start_seconds": 63.19,
+      "end_seconds": 66.98,
+      "text": "Ace, seven, five. A couple of hearts out there. That's not going to affect either player.",
+      "translation": "Туз, семёрка, пятёрка. Две червы. Ни одному из игроков они не помогают.",
+      "edited": true
+    },
+    {
+      "start_seconds": 67,
+      "end_seconds": 69.67,
+      "text": "Ian's hand far and away the best still. Let's see how he plays.",
+      "translation": "Рука Иэна всё ещё намного сильнее. Посмотрим, как он сыграет.",
+      "edited": true
+    },
+    {
+      "start_seconds": 88.2,
+      "end_seconds": 93.87,
+      "text": "Spicy float from Joe on the ace, five, seven with the queen-ten.",
+      "translation": "Смелый флоат от Джо с дамой и десяткой на флопе туз, пятёрка, семёрка.",
+      "edited": true
+    },
+    {
+      "start_seconds": 93.88,
+      "end_seconds": 104,
+      "text": "Jack of clubs there, sir. Yeah, sorry. Because he knows that Ian's gonna bet that flop 100% of the time that he raises preflop, or near it.",
+      "translation": "Валет треф. Да, извини. Джо знает, что после рейза на префлопе Иэн поставит на таком флопе почти в ста процентах случаев.",
+      "edited": true
+    },
+    {
+      "start_seconds": 109.28,
+      "end_seconds": 111.42,
+      "text": "And that is a good card to bluff with.",
+      "translation": "А это хорошая карта для блефа.",
+      "edited": true
+    },
+    {
+      "start_seconds": 115.7,
+      "end_seconds": 118.82,
+      "text": "Got a little bit more equity with the gutshot after the jack comes.",
+      "translation": "С выходом валета появился гатшот, шансы немного выросли.",
+      "edited": true
+    },
+    {
+      "start_seconds": 125.52,
+      "end_seconds": 128.1,
+      "text": "You just hate to lay down kings.",
+      "translation": "Как же не хочется сбрасывать королей.",
+      "edited": true
+    },
+    {
+      "start_seconds": 129.08,
+      "end_seconds": 131.58,
+      "text": "Yeah, he's not going to be folding kings on this flop.",
+      "translation": "Да, на таком флопе он не сбросит королей.",
+      "edited": true
+    },
+    {
+      "start_seconds": 131.58,
+      "end_seconds": 134.65,
+      "text": "Why not? Why not? Because of the ace.",
+      "translation": "Почему нет? Из-за туза.",
+      "edited": true
+    },
+    {
+      "start_seconds": 134.82,
+      "end_seconds": 138.7,
+      "text": "Well, it's blind versus blind and you're up against a guy who's creative and tough.",
+      "translation": "Здесь блайнд против блайнда, а соперник сильный и изобретательный.",
+      "edited": true
+    },
+    {
+      "start_seconds": 139.06,
+      "end_seconds": 145.78,
+      "text": "The only reason to fold right now is because you know a big bet is coming on the river and you're not gonna call that too.",
+      "translation": "Фолд сейчас оправдан, только если ты ждёшь крупную ставку на ривере и не собираешься её уравнивать.",
+      "edited": true
+    },
+    {
+      "start_seconds": 145.8,
+      "end_seconds": 155.8,
+      "text": "So if you are going to call the river, or if you don't know a big bet is coming, then you have to be calling here because Joe can call wider.",
+      "translation": "Если ты готов уравнять на ривере или не уверен, что ставка будет крупной, здесь нужен колл. Джо может коллировать с более широким диапазоном.",
+      "edited": true
+    },
+    {
+      "start_seconds": 156.18,
+      "end_seconds": 163.18,
+      "text": "Oh no! Oh, devastating card for Ian. That is unbelievable.",
+      "translation": "О нет! Какая ужасная карта для Иэна. Невероятно.",
+      "edited": true
+    },
+    {
+      "start_seconds": 163.25,
+      "end_seconds": 169.66,
+      "text": "He makes a set on the river and that gives Joe Broadway. Just crushing.",
+      "translation": "На ривере Иэн собрал сет, а Джо Маккиен — бродвей, стрит до туза. Сокрушительный удар.",
+      "edited": true
+    },
+    {
+      "start_seconds": 170.74,
+      "end_seconds": 176.95,
+      "text": "So if Ian had any doubt in the back of his mind about that ace, no longer.",
+      "translation": "Если Иэн ещё опасался туза, то теперь сомнений не осталось.",
+      "edited": true
+    },
+    {
+      "start_seconds": 177,
+      "end_seconds": 181.44,
+      "text": "Instead it runs out perfectly for Joe. It sets a huge trap for Ian.",
+      "translation": "Всё сложилось идеально для Джо. Иэн попал в серьёзную ловушку.",
+      "edited": true
+    },
+    {
+      "start_seconds": 184.56,
+      "end_seconds": 193.32,
+      "text": "And Ian goes for the big lead, I think, and Joe is going to shove, and he's got to call.",
+      "translation": "Думаю, Иэн сделает крупную ставку, Джо пойдёт олл-ин, и Иэну придётся уравнять.",
+      "edited": true
+    },
+    {
+      "start_seconds": 194.36,
+      "end_seconds": 196.95,
+      "text": "This is a game changer.",
+      "translation": "Это меняет всю игру.",
+      "edited": true
+    },
+    {
+      "start_seconds": 197,
+      "end_seconds": 200.84,
+      "text": "800,000 is the bet. 2.2 million already in the center.",
+      "translation": "Ставка — 800 тысяч фишек. В банке уже 2,2 миллиона.",
+      "edited": true
+    },
+    {
+      "start_seconds": 201.92,
+      "end_seconds": 205.98,
+      "text": "And yeah, like you said, Tyler, I don't see there being any way all the chips don't get in here.",
+      "translation": "Да, Тайлер, как ты и сказал, трудно представить, что здесь не разыграют все фишки.",
+      "edited": true
+    },
+    {
+      "start_seconds": 206,
+      "end_seconds": 210.1,
+      "text": "The look back. Poor Ian, this is not fair.",
+      "translation": "Этот взгляд… Бедный Иэн, это несправедливо.",
+      "edited": true
+    },
+    {
+      "start_seconds": 211.5,
+      "end_seconds": 216.74,
+      "text": "That is the worst card in the deck for him.",
+      "translation": "Для него это худшая карта в колоде.",
+      "edited": true
+    },
+    {
+      "start_seconds": 233.54,
+      "end_seconds": 239.82,
+      "text": "Wow. Yeah, wow indeed. Two biggest stacks at the table.",
+      "translation": "Вот это да. Два самых больших стека за столом.",
+      "edited": true
+    },
+    {
+      "start_seconds": 247.46,
+      "end_seconds": 250.48,
+      "text": "I would have high-fived people and called already.",
+      "translation": "Я бы уже всем дал пять и уравнял.",
+      "edited": true
+    },
+    {
+      "start_seconds": 250.55,
+      "end_seconds": 253.6,
+      "text": "It's taken 30 seconds so far.",
+      "translation": "Уже прошло 30 секунд.",
+      "edited": true
+    },
+    {
+      "start_seconds": 253.8,
+      "end_seconds": 258.37,
+      "text": "We're going to stop you on your victory lap and tell you you didn't win.",
+      "translation": "А мы прервём твой круг почёта и скажем, что ты не выиграл.",
+      "edited": true
+    },
+    {
+      "start_seconds": 262.66,
+      "end_seconds": 270.2,
+      "text": "Just when you think it's your dream card, it's your death card. I mean, it's such a terrible card for Ian.",
+      "translation": "Кажется, что пришла карта мечты, а она тебя губит. Для Иэна это ужасная карта.",
+      "edited": true
+    },
+    {
+      "start_seconds": 273.52,
+      "end_seconds": 278.39,
+      "text": "He's burning through those time extensions. Like you said, Tyler, he's really considering this.",
+      "translation": "Он тратит одно продление за другим. Тайлер, ты прав, он всерьёз об этом думает.",
+      "edited": true
+    },
+    {
+      "start_seconds": 278.9,
+      "end_seconds": 284.2,
+      "text": "I can't believe it. Second 30 seconds. There's no way he gets away from this, right?",
+      "translation": "Не могу поверить. Вторые 30 секунд. Неужели он сможет выбросить такую руку?",
+      "edited": true
+    },
+    {
+      "start_seconds": 284.4,
+      "end_seconds": 289.25,
+      "text": "He has eight of those time extensions. Would be pretty amazing. Look at him.",
+      "translation": "У него восемь продлений времени. Это было бы невероятно. Посмотрите на него.",
+      "edited": true
+    },
+    {
+      "start_seconds": 289.85,
+      "end_seconds": 294.2,
+      "text": "He knows he's beat somehow. That's unbelievable.",
+      "translation": "Он каким-то образом понимает, что проигрывает. Невероятно.",
+      "edited": true
+    },
+    {
+      "start_seconds": 296.89,
+      "end_seconds": 301.17,
+      "text": "How can he think he's beat here? I don't know. I'm shocked.",
+      "translation": "Как он может думать, что бит? Не знаю, я в шоке.",
+      "edited": true
+    },
+    {
+      "start_seconds": 312.35,
+      "end_seconds": 317.69,
+      "text": "So, third 30 seconds. And he's stacking up those time chips.",
+      "translation": "Третьи 30 секунд. Он складывает фишки дополнительного времени в стопку.",
+      "edited": true
+    },
+    {
+      "start_seconds": 328.01,
+      "end_seconds": 333,
+      "text": "This is unreal that he's considering getting away from this.",
+      "translation": "Невероятно, что он вообще подумывает о пасе.",
+      "edited": true
+    },
+    {
+      "start_seconds": 337.7,
+      "end_seconds": 339.69,
+      "text": "And yeah, the time's wearing on him.",
+      "translation": "Да, время на него давит.",
+      "edited": true
+    },
+    {
+      "start_seconds": 340.77,
+      "end_seconds": 347.89,
+      "text": "Fourth time extension. And he's just stacking them up.",
+      "translation": "Четвёртое продление времени. Он продолжает складывать фишки в стопку.",
+      "edited": true
+    },
+    {
+      "start_seconds": 372.02,
+      "end_seconds": 377.48,
+      "text": "I guess I can't wait 30 minutes to find out before I make the decision, huh? Five.",
+      "translation": "Наверное, я не могу подождать 30 минут, чтобы всё узнать, прежде чем принять решение? Пять.",
+      "edited": true
+    },
+    {
+      "start_seconds": 381.68,
+      "end_seconds": 384.16,
+      "text": "Incredible. This is unreal.",
+      "translation": "Невероятно. Это что-то нереальное.",
+      "edited": true
+    },
+    {
+      "start_seconds": 387.48,
+      "end_seconds": 389.14,
+      "text": "I'm, like, riveted right now.",
+      "translation": "Я не могу оторваться.",
+      "edited": true
+    },
+    {
+      "start_seconds": 396.74,
+      "end_seconds": 402.08,
+      "text": "Oh my God. It'd be unbelievable. I'm just going to keep using them until my hand's killed.",
+      "translation": "Боже, это было бы невероятно. Буду расходовать их, пока мою руку не объявят мёртвой.",
+      "edited": true
+    },
+    {
+      "start_seconds": 412.44,
+      "end_seconds": 419.25,
+      "text": "Six time extensions. So we know how long he's waited on this one. Three minutes.",
+      "translation": "Шесть продлений времени. Теперь мы знаем, как долго Иэн думал над решением. Три минуты.",
+      "edited": true
+    },
+    {
+      "start_seconds": 419.27,
+      "end_seconds": 424.84,
+      "text": "I'm not going to be in a spot this hard again. Of course. Why is he beating himself up?",
+      "translation": "Вряд ли я ещё раз окажусь в такой сложной ситуации. Конечно. Почему он так терзается?",
+      "edited": true
+    },
+    {
+      "start_seconds": 424.94,
+      "end_seconds": 428.74,
+      "text": "He folded! Oh my God! What is that? That is unbelievable.",
+      "translation": "Иэн сбросил карты! Боже мой! Что это было? Невероятно.",
+      "edited": true
+    },
+    {
+      "start_seconds": 430.9,
+      "end_seconds": 435.26,
+      "text": "What an incredible fold. That is so awesome. Wow.",
+      "translation": "Какой невероятный фолд. Потрясающе!",
+      "edited": true
+    },
+    {
+      "start_seconds": 435.26,
+      "end_seconds": 443.56,
+      "text": "Wow. Joe is sick in this spot. Wait till he sees what he has. Yeah, Joe's hand was perfectly camouflaged.",
+      "translation": "Вот это да. Джо сейчас не по себе. Подождите, пока он увидит карты соперника. Да, Джо отлично замаскировал свою руку.",
+      "edited": true
+    },
+    {
+      "start_seconds": 443.64,
+      "end_seconds": 447.44,
+      "text": "How did he figure that out, Tyler? Take us through that. I can't. I can't.",
+      "translation": "Как он это понял, Тайлер? Объясни нам. Не могу. Просто не могу.",
+      "edited": true
+    }
+  ],
+  "translation_model": "opus-mt-en-ru-ctranslate2-int8",
+  "translation_revision": "9ae164a637a7e380d3e09768899c886af9925afe"
+}
