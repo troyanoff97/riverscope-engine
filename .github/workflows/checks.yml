@@ -30,5 +30,7 @@ jobs:
       - run: |
           docker build -t riverscope-engine .
           docker run -d --name engine -p 127.0.0.1:8000:8000 riverscope-engine
-          trap 'docker rm -f engine' EXIT
-          curl -fsS --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/api/health | grep -q '"status":"ok"'
+          trap 'docker logs engine; docker rm -f engine' EXIT
+          curl -fsS --retry 12 --retry-all-errors --retry-delay 2 --max-time 5 \
+            -o "$RUNNER_TEMP/health.json" http://127.0.0.1:8000/api/health
+          grep -q '"status":"ok"' "$RUNNER_TEMP/health.json"
