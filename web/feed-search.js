@@ -46,7 +46,21 @@ function parse(question, provider, topic) {
       query.terms.push(key === 'мираж' ? 'mirage' : key);
     }
   }
+  query.uploads = !query.live && tokens.some((s) => /^(видео|ролик[аи]?|videos?|uploads?|опубликовал[аи]?|publish(ed)?)$/.test(s));
   return query;
+}
+
+// The start is part of a chapter line written by the publisher.
+function chapter(description, terms) {
+  if (!terms.length) return;
+  for (const line of description.split(/\r?\n/)) {
+    const match = line.match(/^[ \t]*(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)[ \t]+(.{1,300})$/);
+    if (!match || +match[2] >= 60) continue;
+    const label = words(match[4]);
+    if (terms.every((term) => label.some((word) => word.startsWith(term)))) {
+      return { seconds: +(match[1] || 0) * 3600 + +match[2] * 60 + +match[3], text: line.trim() };
+    }
+  }
 }
 
 // Return a verbatim passage, never a generated account of what happened in a video.
@@ -76,7 +90,7 @@ export function searchFeed(feed, topic, question, { mature = false, limit = 3 } 
 
   const matches = new Map();
   for (const row of feed.items) {
-    if (!row || (row.mature && mature !== true) || (query.live && row.live !== true)) continue;
+    if (!row || (row.mature && mature !== true) || (query.live && (row.live !== true || age > 360000)) || (query.uploads && row.live)) continue;
     const { url, channel, title, description = '', language = '', published_at, started_at } = row;
     if (typeof url !== 'string' || !links[provider].test(url) || matches.has(url)) continue;
     if (![channel, title, description, language].every((s) => typeof s === 'string')) continue;
@@ -90,12 +104,18 @@ export function searchFeed(feed, topic, question, { mature = false, limit = 3 } 
     );
     if (scores.includes(0)) continue;
     const detail = query.terms[scores.indexOf(1)];
-    const text = (detail && passage(description, detail)) || title || channel;
+    const cue = provider === 'youtube' && !row.live && chapter(description, query.terms);
+    const text = cue?.text || (detail && passage(description, detail)) || title || channel;
     const doc = {
       id: url, kind: 'metadata', provider, topic, source: url, title,
       channel, text, fetched_at: feed.fetched_at, language, published_at, started_at,
     };
-    matches.set(url, { score: scores.reduce((a, b) => a + b, 0), doc });
+    if (cue) {
+      doc.kind = 'chapter';
+      doc.source = url + '&t=' + cue.seconds + 's';
+      doc.start_seconds = cue.seconds;
+    }
+    matches.set(url, { score: scores.reduce((a, b) => a + b, cue ? 8 : 0), doc });
   }
   return [...matches.values()]
     .sort((a, b) => b.score - a.score)

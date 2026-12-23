@@ -41,7 +41,7 @@ def test_missing_model_and_empty_result(monkeypatch):
 
 def test_stream_scope_and_mature_gate(monkeypatch):
     calls = []
-    monkeypatch.setattr(hosted, "update", lambda pair, age: calls.append(pair) or True)
+    monkeypatch.setattr(hosted, "update", lambda pair, age, **kw: calls.append(pair) or True)
     monkeypatch.setattr(hosted.inference, "complete", lambda *args, **kw: "В эфире — [1].")
 
     def search(*args, **kwargs):
@@ -60,16 +60,16 @@ def test_stream_scope_and_mature_gate(monkeypatch):
 def test_partial_refresh_reports_error_without_overwriting_last_good_time(monkeypatch):
     monkeypatch.setattr(hosted, "last_cycle", None)
     monkeypatch.setattr(hosted, "ready", lambda: True)
-    monkeypatch.setattr(hosted, "update", lambda pair, age: True)
+    monkeypatch.setattr(hosted, "update", lambda pair, age, **kw: True)
     good = client.post("/v1/refresh", json={}).json()
     assert good["last_cycle"] and good["ready"] and good["failed"] == []
-    monkeypatch.setattr(hosted, "update", lambda pair, age: pair != ("kick", "cs2"))
+    monkeypatch.setattr(hosted, "update", lambda pair, age, **kw: pair != ("kick", "cs2"))
     bad = client.post("/v1/refresh", json={}).json()
     assert bad["last_cycle"] == good["last_cycle"] and bad["failed"] == ["kick/cs2"]
 
 
 def test_missing_provider_without_cached_data_returns_503(monkeypatch):
-    def unavailable(*args):
+    def unavailable(*args, **kw):
         raise httpx.ConnectError("offline")
 
     monkeypatch.setattr(hosted.streams, "fetch", unavailable)
@@ -104,3 +104,25 @@ def test_generated_sentence_cannot_mix_providers_or_refer_to_missing_sources(mon
     assert result["summary"] == "On YouTube — second [1]."
     assert result["sources"] == [docs[1]]
     assert result["answer"].endswith("[1] second · verified")
+
+
+def test_six_background_feeds_with_no_search_quota(monkeypatch):
+    calls = []
+
+    def record(selection, *, background=False):
+        calls.append((selection.provider, selection.topic, background))
+        raise httpx.ConnectError("offline")
+
+    monkeypatch.setattr(hosted.streams, "fetch", record)
+    monkeypatch.setattr(hosted.streams, "current", lambda *_: None)
+    assert len(hosted.cycle()) == 6
+    assert set(calls) == {(p, t, True) for p in ("kick", "youtube") for t in ("cs2", "poker", "casino")}
+
+
+def test_outage_never_claims_an_old_broadcast_is_live(monkeypatch):
+    monkeypatch.setattr(
+        hosted.streams,
+        "search",
+        lambda *_args, **_kwargs: [{"live": True, "fetched_at": "2025-01-01T00:00:00Z"}],
+    )
+    assert hosted.retrieve(hosted.Question(question="Кто сейчас в эфире?", domain="streams")) == []

@@ -49,15 +49,19 @@ class Feed(BaseModel):
     source: Provider
     mode: Literal["atom", "search", "streams"]
     fetched_at: str = Field(max_length=48)
+    fallback: Literal["", "quota", "upstream", "auth"] = ""
     items: list[Item] = Field(max_length=24)
 
 
-def fetch(selection: Selection):
+def fetch(selection: Selection, *, background=False):
     origin = COLLECTORS[os.getenv("RIVERSCOPE_COLLECTOR", "local")]
     with (
         httpx.Client(timeout=httpx.Timeout(65, connect=5), trust_env=False) as client,
         client.stream(
-            "GET", f"{origin}/v1/live/{selection.provider}", params={"topic": selection.topic}
+            "GET",
+            f"{origin}/v1/live/{selection.provider}",
+            params={"topic": selection.topic},
+            headers={"X-RiverScope-Sync": "1"} if background else {},
         ) as response,
     ):
         raw = bytearray()
@@ -79,6 +83,23 @@ def fetch(selection: Selection):
 
 class FeedUnavailable(ValueError):
     pass
+
+
+CHAPTER = re.compile(r"(?m)^[ \t]*(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)[ \t]+([^\r\n]{1,300})$")
+
+
+def chapter(description, terms):
+    """Locate an explicit chapter line in a publisher description. Never infer dialogue."""
+    if not terms:
+        return None
+    for match in CHAPTER.finditer(description.replace("\r\n", "\n")):
+        hours, minutes, seconds, label = match.groups()
+        words = re.findall(r"[^\W_]+", label.lower())
+        if int(minutes) >= 60 or not all(any(word.startswith(t) for word in words) for t in terms):
+            continue
+        offset = int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds)
+        return offset, match[0].strip()
+    return None
 
 
 def excerpt(row, terms):
@@ -134,7 +155,7 @@ class Snapshot:
             self.timer.cancel()
             self.db.close()
 
-    def documents(self, terms, language, mature, live):
+    def documents(self, terms, language, mature, live, uploads=False):
         if terms:
             match = " AND ".join(f'"{term}"*' for term in terms)
             indices = (
@@ -148,21 +169,28 @@ class Snapshot:
             indices = range(1, len(self.feed.items) + 1)
         for index in indices:
             item = self.feed.items[index - 1]
-            if live and not item.live:
+            if (live and not item.live) or (uploads and item.live):
                 continue
             if (item.mature or self.topic == "casino") and not mature:
                 continue
             if language and item.language.lower().split("-")[0] != language:
                 continue
+            cue = (
+                chapter(item.description, terms)
+                if self.feed.source == "youtube" and not item.live
+                else None
+            )
             yield {
                 "id": item.url,
-                "source": item.url,
-                "kind": "metadata",
+                "source": f"{item.url}&t={cue[0]}s" if cue else item.url,
+                "kind": "chapter" if cue else "metadata",
+                **({"start_seconds": cue[0]} if cue else {}),
+                "live": item.live,
                 "provider": self.feed.source,
                 "topic": self.topic,
                 "title": item.title,
                 "channel": item.channel,
-                "text": excerpt(item, terms),
+                "text": cue[1] if cue else excerpt(item, terms),
                 "language": item.language,
                 "published_at": item.published_at,
                 "started_at": item.started_at,
@@ -207,7 +235,15 @@ def clear():
 def status():
     with lock:
         return [
-            {"provider": p, "topic": t, "fetched_at": s.feed.fetched_at, "items": len(s.feed.items)}
+            {
+                "provider": p,
+                "topic": t,
+                "fetched_at": s.feed.fetched_at,
+                "items": len(s.feed.items),
+                "mode": s.feed.mode,
+                "fallback": s.feed.fallback,
+                "live": sum(1 for item in s.feed.items if item.live),
+            }
             for p, t in list(indexes)
             if (s := current(p, t))
         ]
@@ -281,6 +317,9 @@ def search(data, question, limit, *, provider=None, topic=None, mature=False):
         elif word not in FILLER:
             terms.append(word)
     live = bool(re.search(r"\b(?:стрим\w*|эфир\w*|трансляци\w*|streams?|streaming|live)\b", q))
+    uploads = not live and bool(
+        re.search(r"\b(?:видео|ролик\w*|videos?|uploads?|опубликовал\w*|publish(?:ed)?)\b", q)
+    )
     if not words or (
         not terms
         and not language
@@ -303,7 +342,7 @@ def search(data, question, limit, *, provider=None, topic=None, mature=False):
             if (provider and provider != p) or (topic and topic != t):
                 continue
             if snapshot := current(p, t):
-                for doc in snapshot.documents(terms, language, mature, live):
+                for doc in snapshot.documents(terms, language, mature, live, uploads):
                     if doc["source"] not in seen:
                         docs.append(doc)
                         seen.add(doc["source"])

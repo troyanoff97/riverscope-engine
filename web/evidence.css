@@ -104,6 +104,31 @@
   align-items: center;
   margin-left: auto;
 }
+.feed-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.feed-status strong {
+  color: var(--text);
+}
+.feed-fallback {
+  flex-basis: 100%;
+  color: #ffc686;
+}
+#entries .empty {
+  margin-top: 16px;
+}
+#streamlist .section-head {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 8px;
+}
 @media (max-width: 560px) {
   .feed-ask {
     padding: 14px;

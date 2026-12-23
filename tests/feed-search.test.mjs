@@ -81,3 +81,17 @@ test('Age checks run before ranking and unsafe links and stale sources are rejec
     assert.deepEqual(searchFeed(outdated, 'cs2', 'Kick'), []);
   }
 });
+
+test('YouTube chapters and broadcasts have distinct evidence', () => {
+  const row = { ...video, description: '01:06:50 Complete iGaming coverage\r\n06:70 Fake timestamp' };
+  const feed = { ...uploads, items: [{ ...video, url:'https://www.youtube.com/watch?v=qwertyuiop1', live:true }, row] };
+  const ask = (q) => searchFeed(feed, 'casino', q, { mature:true });
+  assert.equal(ask('Кто сейчас в эфире?').length, 1);
+  assert.equal(ask('Покажи последние видео').length, 1);
+  const [cue] = ask('Что про iGaming?');
+  assert.equal(cue.kind, 'chapter');
+  assert.equal(cue.start_seconds, 4010);
+  assert.equal(cue.source, video.url + '&t=4010s');
+  assert.equal(ask('Fake')[0].kind, 'metadata');
+  assert.deepEqual(searchFeed(feed, 'casino', 'iGaming'), []);
+});

@@ -32,13 +32,17 @@ curl --max-time 105 -fsS https://riverscope-collector.onrender.com/v1/ask \
 
 Switch to `{"question":"What did PokerStars publish?","domain":"streams","provider":"youtube","topic":"poker","locale":"en"}` for YouTube. The archive also accepts `{"question":"Кто выиграл раздачу WSOP 85?","domain":"archive"}`. The public archive searches the exact 83 hands, 28 round excerpts and 89 monthly reports in the website exports. Each archive citation includes a deep link to the corresponding hand, round or month.
 
-The [scheduled workflow](https://github.com/troyanoff97/riverscope-collector/actions/workflows/refresh.yml) requests an indexing cycle twice an hour. It checks model readiness, feed age and counts for CS2 and poker on both platforms. Only the counters and UTC times appear in the run summary. The process also checks for updates every five minutes while awake. Kick snapshots are eligible after five minutes and YouTube after fifteen. Interactive queries can refresh Kick after 90 seconds. Age-restricted casino topics require an explicit choice.
+The [scheduled workflow](https://github.com/troyanoff97/riverscope-collector/actions/workflows/refresh.yml) requests an indexing cycle twice an hour. It checks model readiness, feed age and counts for CS2, poker and casino on both platforms. Only the counters and UTC times appear in the run summary. The process also checks for updates every five minutes while awake. Each cycle checks Kick and YouTube. The Go cache retains Atom results for fifteen minutes and API-verified YouTube results for five minutes. Interactive queries can refresh Kick after 90 seconds. The site requires an explicit age confirmation before showing casino results or using them in an answer.
+
+## Verify an iGaming chapter
+
+Open [YouTube · Casino](https://troyanoff97.github.io/riverscope-engine/#live/youtube/casino) and ask `Что про iGaming?`. In a December 2026 sample from Inside Asian Gaming, this found the [06:50 chapter of episode 68](https://www.youtube.com/watch?v=HPY5YOpkCKc&t=410s). Results rotate with channel publications. Chapter search uses explicit timestamps in publisher descriptions. It does not infer speech from a title. Atom can include upcoming broadcasts and assigns no live status. When a key is configured, the collector verifies live candidates against YouTube video details, separating current streams from upcoming events and previous uploads. A failed API request can fall back to a labeled channel feed.
 
 [Render Free](https://render.com/docs/free) can sleep after 15 idle minutes. A cold start rebuilds the in-memory indexes. [GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can delay or drop scheduled runs and disables schedules in public repositories after 60 days of repository inactivity. The demo samples current listings and can miss short broadcasts. Without model inference, the site labels verified retrieval and browser matches separately.
 
 ## Reproduce a local run
 
-Start Compose with the model profile as described in the README. The local Go service uses your own Kick application credentials. The two YouTube channel feeds work without a key. A missing provider does not block the other.
+Start Compose with the model profile as described in the README. The local Go service uses your own Kick application credentials. The three YouTube channel feeds work without a key. A missing provider does not block the other.
 
 Open [Streams](http://127.0.0.1:8000/#live), choose Kick and CS2 and ask `Кто сейчас в эфире?`. Switch to YouTube and Poker and ask `Что опубликовал PokerStars?`. The UI requests a refresh when you open a feed or change the selection. Questions query the existing index without fetching a new feed.
 
@@ -51,7 +55,7 @@ curl -fsS http://127.0.0.1:8000/api/ask -H 'Content-Type: application/json' \
   -d '{"domain":"streams","provider":"kick","topic":"cs2","question":"Кто стримит на русском?"}'
 ```
 
-Omit `--once` for a foreground refresh loop. One worker per provider requests CS2 and poker every five minutes for Kick and every fifteen minutes for YouTube. Failed topics get two bounded retries. No background request selects casino. Stop the worker with Ctrl+C. `--once` exits with code 1 for a partial refresh and leaves successful indexes available. Each worker sends requests only to the local FastAPI port.
+Omit `--once` for a foreground refresh loop. One worker per provider requests CS2 and poker every five minutes for Kick and every fifteen minutes for YouTube. Failed topics get two bounded retries. The local worker omits casino by default. Stop the worker with Ctrl+C. `--once` exits with code 1 for a partial refresh and leaves successful indexes available. Each worker sends requests only to the local FastAPI port.
 
 | Local endpoint | Contract |
 | --- | --- |

@@ -15,6 +15,8 @@ export function attribution(doc) {
   const labels = [doc.provider === 'kick' ? 'Kick' : 'YouTube', doc.channel];
   if (doc.kind === 'caption') {
     labels.push(t('Субтитры', 'Captions'), clock(doc.start_seconds) + '–' + clock(doc.end_seconds));
+  } else if (doc.kind === 'chapter') {
+    labels.push(t('Глава', 'Chapter'), clock(doc.start_seconds));
   } else {
     labels.push(doc.text === doc.title ? t('Название', 'Title') : t('Описание', 'Description'));
     if (doc.language) labels.push(doc.language.toUpperCase());
@@ -27,15 +29,11 @@ export function attribution(doc) {
   return labels.join(' · ');
 }
 
-const examples = {
-  kick: [
-    t('Кто сейчас в эфире?', 'Who is live now?'),
-    t('Кто стримит на русском?', 'Who is streaming in Russian?'),
-  ],
-  youtube: [
-    t('Покажи последние видео', 'What are the latest videos?'),
-    t('Что про Mirage?', 'What about Mirage?'),
-  ],
+const liveQuestion = t('Кто сейчас в эфире?', 'Who is live now?');
+const topicQuestions = {
+  cs2: t('Что про Mirage?', 'What about Mirage?'),
+  poker: t('Что опубликовал PokerStars?', 'What did PokerStars publish?'),
+  casino: t('Что про iGaming?', 'What about iGaming?'),
 };
 
 function results(data, question) {
@@ -52,8 +50,9 @@ function results(data, question) {
   )}</p>`;
   const channels = [...new Set(docs.map((doc) => doc.channel))].join(', ');
   const headline = docs[0].kind === 'caption' ? t('Из субтитров', 'From captions')
+    : docs[0].kind === 'chapter' ? t('Главы видео YouTube', 'YouTube chapters')
     : docs[0].provider === 'kick' ? t('В выборке Kick', 'In the Kick snapshot')
-    : t('Видео на YouTube', 'YouTube uploads');
+    : t('В выборке YouTube', 'In the YouTube snapshot');
   let label = t('Поиск в браузере', 'Browser search');
   if (mode === 'hosted model · extractive' || mode === 'hosted model · cited') {
     const name = esc(model || t('Серверная модель', 'Hosted model'));
@@ -79,10 +78,9 @@ function results(data, question) {
 
 export function evidenceBox(host, feed, topic, mature, signal, origin) {
   const provider = feed.source;
-  const prompts = [...examples[provider]];
-  if (provider === 'youtube' && topic === 'poker') {
-    prompts[1] = t('Что опубликовал PokerStars?', 'What did PokerStars publish?');
-  }
+  const prompts = provider === 'kick'
+    ? [liveQuestion, t('Кто стримит на русском?', 'Who is streaming in Russian?')]
+    : [t('Покажи последние видео', 'What are the latest videos?'), topicQuestions[topic]];
   const hint = provider === 'kick'
     ? t('Канал, язык, тема', 'Channel, language, topic')
     : t('Канал или тема видео', 'Channel or video topic');
@@ -112,13 +110,27 @@ export function evidenceBox(host, feed, topic, mature, signal, origin) {
     reply.replaceChildren();
     input.setCustomValidity('');
   }
-  form.querySelectorAll('.ask-examples button').forEach((b) => {
-    b.onclick = () => {
-      cancel();
-      input.value = b.textContent;
-      form.requestSubmit();
-    };
-  });
+  const examples = $('.ask-examples', form);
+  function updateExamples() {
+    const second = examples.lastElementChild;
+    if (topic === 'casino' && !searchFeed(feed, topic, 'iGaming', { mature, limit: 1 }).length) {
+      second.textContent = t('Какие видео о казино?', 'Which videos are about casinos?');
+    }
+    if (feed.mode === 'search' && !feed.offline && feed.items.some((x) => x.live)) {
+      if (topic === 'casino') examples.append(second.cloneNode());
+      examples.lastElementChild.textContent = liveQuestion;
+    }
+  }
+  if (provider === 'youtube') {
+    if (feed.items) updateExamples();
+    else host.addEventListener('feedready', updateExamples, { once: true, signal });
+  }
+  examples.onclick = (event) => {
+    if (!event.target.matches('button')) return;
+    cancel();
+    input.value = event.target.textContent;
+    form.requestSubmit();
+  };
   input.oninput = cancel;
   form.onsubmit = async (event) => {
     event.preventDefault();

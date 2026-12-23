@@ -52,7 +52,7 @@ async function render() {
   cleanup = null;
   document.onkeydown = null;
   dialog.close();
-  const [key, id] = location.hash.substring(1).split('/');
+  const [key, id, topic] = location.hash.substring(1).split('/');
   const tab = Object.hasOwn(tabs, key) ? key : key === 'sources' ? 'sources' : 'poker';
   document.title = 'RiverScope · ' + (tabs[tab] || t('Источники', 'Sources'));
   document.querySelectorAll('nav a').forEach((a) => {
@@ -73,7 +73,7 @@ async function render() {
           ? null
           : await dataset(tab);
     if (ticket !== revision) return;
-    const release = mediaPages[tab](data, id);
+    const release = mediaPages[tab](data, id, topic);
     if (tab === 'pipeline') {
       const disconnect = sourceHealth();
       cleanup = () => {
@@ -140,8 +140,8 @@ function sources() {
     [
       t('Эфиры и видео', 'Live sources'),
       t(
-        'Прямые эфиры поступают через API Kick. Видео YouTube загружаются из официальных лент PokerStars и ESL Counter-Strike или через YouTube Data API. Для поиска нужны названия, каналы, язык, даты и доступные описания. Сервис обновляет индекс при открытии ленты и в фоне. Метаданные хранятся в памяти до 24 часов с момента сбора. В локальной версии индекс можно очистить в разделе «Сбор данных». Свои субтитры остаются на компьютере до удаления. Сайт не хранит видеозаписи.',
-        'Live listings come from the Kick API. YouTube videos come from the official PokerStars and ESL Counter-Strike feeds or the YouTube Data API. Search uses titles, channels, languages, dates and available descriptions. Opening a feed or running a background refresh updates the index. Metadata stays in memory for up to 24 hours from collection. In the local edition, you can clear this index in Pipeline. Imported captions stay on your computer until removed. RiverScope stores no video files.',
+        'Прямые эфиры Kick поступают через API платформы. Видео YouTube берём из лент каналов PokerStars, ESL Counter-Strike и Inside Asian Gaming. Когда доступен YouTube Data API, дополнительно показываем прямые эфиры по теме. В режиме Atom доступны только ролики каналов. Для поиска нужны названия, каналы, язык, даты и доступные описания. Сервис обновляет индекс при запросах и в фоне. Метаданные хранятся в памяти до 24 часов с момента сбора. В локальной версии индекс можно очистить в разделе «Сбор данных». Свои субтитры остаются на компьютере до удаления. Сайт не хранит видеозаписи.',
+        'Live Kick listings come from the Kick API. YouTube uploads come from the PokerStars, ESL Counter-Strike and Inside Asian Gaming channels. When the YouTube Data API is available, we also show live streams for the selected topic. Atom feeds include channel uploads only. Search uses titles, channels, languages, dates and available descriptions. Requests and background refreshes update the index. Metadata stays in memory for up to 24 hours from collection. In the local edition, you can clear this index in Pipeline. Imported captions stay on your computer until removed. RiverScope stores no video files.',
       ),
       'https://www.youtube.com/t/terms',
     ],

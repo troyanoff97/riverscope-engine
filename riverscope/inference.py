@@ -86,8 +86,20 @@ def compose_feed(question, docs, locale):
         return None
     kick = docs[0]["provider"] == "kick"
     ru = locale == "ru"
-    # Only describe Kick as live. An Atom entry is evidence of publication.
-    if kick:
+    # Only confirmed live items may be presented as broadcasts.
+    if not kick and all(d.get("live") for d in docs):
+        leads = (
+            ("В эфире на YouTube", "На YouTube в эфире")
+            if ru
+            else ("Live on YouTube", "Streaming on YouTube")
+        )
+    elif not kick and all(d.get("kind") == "chapter" for d in docs):
+        leads = (
+            ("В главах видео", "В описании глав")
+            if ru
+            else ("In the video chapters", "In the chapter descriptions")
+        )
+    elif kick:
         leads = (
             ("В эфире", "На Kick в эфире", "В подборке Kick")
             if ru
@@ -138,7 +150,11 @@ def compose_feed(question, docs, locale):
     def cite(match):
         doc = docs[int(match[1]) - 1]
         idx = refs[suffix].index(int(match[1]) - 1) + 1
-        return f"{doc['channel']} [{idx}]" if kick else f"[{idx}]"
+        return (
+            f"{doc['channel']} [{idx}]"
+            if kick or len({d["channel"] for d in selected}) > 1
+            else f"[{idx}]"
+        )
 
     sentence = re.sub(r"\[(\d)\]", cite, content)
     if not kick and len({d["channel"] for d in selected}) == 1:

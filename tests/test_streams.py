@@ -242,3 +242,31 @@ def test_configured_vs_unconfigured(monkeypatch):
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", unavailable)
     response = TestClient(api.app).post("/api/streams/sync", json=KICK.model_dump())
     assert response.status_code == 503 and response.json() == {"error": "not_configured"}
+
+
+def test_timestamped_chapters_preserve_source_and_filter_live(tmp_path):
+    chapter = streams.Item(
+        channel="Inside",
+        title="Update",
+        url=WATCH,
+        live=False,
+        description="Intro\r\n01:06:50 Complete iGaming coverage\r\n02:75 Invalid timestamp",
+    )
+    broadcast = streams.Item(channel="Streaming", title="Show", url=WATCH[:-1] + "z", live=True)
+    selection = streams.Selection(provider="youtube", topic="casino")
+    streams.install(
+        selection, feed(broadcast, chapter, source="youtube").model_copy(update={"mode": "search"})
+    )
+
+    def ask(q):
+        return streams.search(tmp_path, q, 3, provider="youtube", topic="casino", mature=True)
+
+    [doc] = ask("Что про iGaming?")
+    assert doc["kind"] == "chapter" and doc["start_seconds"] == 4010
+    assert doc["text"] == "01:06:50 Complete iGaming coverage"
+    assert doc["source"] == WATCH + "&t=4010s"
+    assert ask("Invalid")[0]["kind"] == "metadata"
+    assert [r["channel"] for r in ask("Какие каналы в эфире?")] == ["Streaming"]
+    assert [r["channel"] for r in ask("Покажи последние видео")] == ["Inside"]
+    assert not streams.search(tmp_path, "iGaming", 3)
+    assert streams.status()[0]["live"] == 1

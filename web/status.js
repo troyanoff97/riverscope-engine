@@ -38,9 +38,7 @@ function cards(data, fallback) {
     .join('');
 }
 
-function indexStatus({ feeds, model, ready, last_cycle }) {
-  // Casino feeds are indexed only on demand, outside the background cycle.
-  const scheduled = feeds.filter((f) => f.topic !== 'casino');
+function indexStatus({ feeds: scheduled, model, ready, last_cycle }) {
   const counts = scheduled.reduce((sum, feed) => sum + feed.items, 0);
   const oldest = Math.min(...scheduled.map((f) => Date.parse(f.fetched_at)));
   const minutes = Math.max(1, Math.ceil((Date.now() - oldest) / 60000));
@@ -51,7 +49,16 @@ function indexStatus({ feeds, model, ready, last_cycle }) {
     <span class="${ready ? 'ready' : ''}">${ready ? t('Модель готова', 'Model ready') : t('Модель недоступна', 'Model unavailable')}</span>
     <span>${t('Лент в фоне', 'Background feeds')} · ${scheduled.length}</span><span>${t('Записей в индексе', 'Indexed entries')} · ${counts}</span><span>${age}</span>
     <span>${t('Последний успешный цикл', 'Last successful cycle')} · ${last_cycle ? timestamp(last_cycle) : '—'}</span>
-    ${link(origin + '/v1/index', t('Данные по лентам', 'Feed details'))}
+    <details class="feed-checks"><summary>${t('Проверить каждую ленту', 'Inspect feeds')}</summary>
+      ${scheduled.map((f) => {
+        const status = f.fallback ? (reasons[f.fallback] || reasons.rate_limited) : '';
+        const topic = {poker:t('Покер','Poker'), cs2:'CS2', casino:t('Казино · 18+','Casino · 18+')}[f.topic];
+        return `<a href="#live/${esc(f.provider)}/${esc(f.topic)}">
+          <b>${esc(platforms[f.provider])} · ${esc(topic)}</b>
+          <span>${f.mode === 'atom' ? 'Atom' : 'API'} · ${t('Записей', 'Items')} ${esc(f.items)}${status ? ' · ' + esc(status) : ''}</span>
+          <time>${timestamp(f.fetched_at)}</time></a>`;
+      }).join('')}</details>
+    ${link(origin + '/v1/index', t('Индекс JSON', 'Index JSON'))}
     ${link('https://github.com/troyanoff97/riverscope-collector/actions/workflows/refresh.yml', t('История запусков', 'Run history'))}`;
 }
 

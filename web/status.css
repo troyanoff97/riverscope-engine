@@ -79,3 +79,31 @@
     grid-column: 1/-1;
   }
 }
+
+.feed-checks {
+  flex-basis: 100%;
+}
+.feed-checks summary {
+  cursor: pointer;
+  color: var(--text);
+  padding: 6px 0;
+}
+.feed-checks a {
+  display: flex;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+}
+.feed-checks b {
+  min-width: 185px;
+  color: var(--lime);
+}
+.feed-checks time {
+  margin-left: auto;
+}
+@media (max-width: 550px) {
+  .feed-checks time {
+    margin-left: 0;
+  }
+}

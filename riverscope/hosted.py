@@ -19,9 +19,9 @@ from . import inference, preview, streams
 
 EXPORTS = Path(__file__).resolve().parents[1] / "web" / "data"
 MODEL = "Qwen2.5 0.5B"
-PERIODS = {"kick": 300, "youtube": 900}
-PAIRS = [(p, t) for p in PERIODS for t in ("cs2", "poker")]
-locks = {(p, t): threading.Lock() for p in PERIODS for t in ("cs2", "poker", "casino")}
+PERIODS = {"kick": 300, "youtube": 300}
+PAIRS = [(p, t) for p in PERIODS for t in ("cs2", "poker", "casino")]
+locks = {pair: threading.Lock() for pair in PAIRS}
 cycle_lock = threading.Lock()
 last_cycle = None
 logger = logging.getLogger("uvicorn.error")
@@ -37,7 +37,7 @@ class Question(BaseModel):
     locale: Literal["ru", "en"] = "ru"
 
 
-def update(pair, max_age):
+def update(pair, max_age, *, background=False):
     provider, topic = pair
     with locks[pair]:
         old = streams.current(*pair)
@@ -45,7 +45,7 @@ def update(pair, max_age):
             return True
         try:
             selection = streams.Selection(provider=provider, topic=topic)
-            streams.install(selection, streams.fetch(selection))
+            streams.install(selection, streams.fetch(selection, background=background))
             return True
         except (httpx.HTTPError, ValueError, sqlite3.Error):
             logger.warning("Refresh unavailable for %s/%s", provider, topic)
@@ -57,7 +57,10 @@ def cycle(force=False):
     with cycle_lock:
         # Coalesce startup, scheduler and concurrent interactive requests.
         with ThreadPoolExecutor(max_workers=4) as pool:
-            tasks = [pool.submit(update, pair, 30 if force else PERIODS[pair[0]]) for pair in PAIRS]
+            tasks = [
+                pool.submit(update, pair, 30 if force else PERIODS[pair[0]], background=True)
+                for pair in PAIRS
+            ]
             ok = [job.result() for job in tasks]
         if all(ok):
             last_cycle = datetime.now(UTC).isoformat()
@@ -122,10 +125,19 @@ def retrieve(body):
         return []
     if body.provider and body.topic:
         pair = body.provider, body.topic
-        if not update(pair, 90 if body.provider == "kick" else 900) and not streams.current(*pair):
+        # A YouTube feed may have gained live results since background collection.
+        # Go coalesces concurrent lookups and caches the verified response.
+        if not update(pair, 90 if body.provider == "kick" else 0) and not streams.current(*pair):
             raise HTTPException(503, "Source unavailable")
     # This image includes no private recordings, database connections or archive mounts.
-    return streams.search(EXPORTS, q, 3, provider=body.provider, topic=body.topic, mature=body.mature)
+    found = streams.search(EXPORTS, q, 3, provider=body.provider, topic=body.topic, mature=body.mature)
+    # Never present an old snapshot as a current broadcast during an outage.
+    return [
+        doc
+        for doc in found
+        if not doc.get("live")
+        or time.time() - datetime.fromisoformat(doc["fetched_at"]).timestamp() <= 360
+    ]
 
 
 def answer(body, docs):
@@ -133,6 +145,8 @@ def answer(body, docs):
         return {"mode": "no evidence", "answer": "", "sources": []}
     if "provider" in docs[0]:
         candidates = [d for d in docs if d["provider"] == docs[0]["provider"]]
+        # Prefer a direct timestamp match over a channel footer with the same keyword.
+        candidates = [d for d in candidates if d.get("kind") == "chapter"] or candidates
         generated = inference.compose_feed(body.question, candidates, body.locale)
         summary, selected = generated or ("", candidates)
         quotes = "\n".join(f"[{n}] {d['channel']} · {d['text']}" for n, d in enumerate(selected, 1))
