@@ -80,6 +80,23 @@ def passages(path):
     yield first, last, text
 
 
+def ensure_table(db):
+    db.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS captions USING fts5(
+        text, title, channel, recording UNINDEXED, source UNINDEXED, provider UNINDEXED,
+        topic UNINDEXED, mature UNINDEXED, start_ms UNINDEXED, end_ms UNINDEXED,
+        sequence UNINDEXED
+    )""")
+    db.execute("""CREATE TABLE IF NOT EXISTS speech_chunks (
+        recording TEXT NOT NULL, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL,
+        PRIMARY KEY(recording, start_ms)
+    )""")
+
+
+def validate_labels(title, channel):
+    if any(not s or not s.isprintable() or len(s) > 300 for s in (title, channel)):
+        raise ValueError("Expected printable title and channel up to 300 characters")
+
+
 def replace(data, args):
     key = recording(args.provider, args.source)
     if args.delete:
@@ -90,15 +107,11 @@ def replace(data, args):
     else:
         if not (args.rights_confirmed and args.path and args.topic and args.title and args.channel):
             raise ValueError("Import needs a file, --rights-confirmed, --topic, --title and --channel")
-        if any(not s.isprintable() or len(s) > 300 for s in (args.title, args.channel)):
-            raise ValueError("Expected printable title and channel up to 300 characters")
+        validate_labels(args.title, args.channel)
     data.mkdir(exist_ok=True, parents=True)
     with closing(sqlite3.connect(data / DB)) as db, db:
-        db.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS captions USING fts5(
-            text, title, channel, recording UNINDEXED, source UNINDEXED, provider UNINDEXED,
-            topic UNINDEXED, mature UNINDEXED, start_ms UNINDEXED, end_ms UNINDEXED,
-            sequence UNINDEXED
-        )""")
+        ensure_table(db)
+        db.execute("DELETE FROM speech_chunks WHERE recording=?", (key,))
         deleted = db.execute("DELETE FROM captions WHERE recording=?", (key,)).rowcount
         if args.delete:
             return deleted
@@ -147,6 +160,8 @@ def search(
             source = row["source"]
             if row["provider"] == "youtube":
                 source += f"&t={row['start_ms'] // 1000}s"
+            elif row["provider"] == "kick" and "/videos/" in source:
+                source += f"?t={row['start_ms'] // 1000}"
             results.append(
                 {
                     "id": f"caption-{row['recording']}-{row['sequence']}",

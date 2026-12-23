@@ -77,7 +77,7 @@ def test_atomic_replace_and_remove(run, tmp_path):
     run()
     run(KICK, SRT, "poker")
     [kick] = captions.search(tmp_path, ["flop"], 2, provider="kick")
-    assert kick["source"] == KICK and kick["text"] == "Flop and turn. River!"
+    assert kick["source"] == KICK + "?t=3723" and kick["text"] == "Flop and turn. River!"
     assert (kick["start_seconds"], kick["end_seconds"]) == (3723.1, 3726)
     before = captions.search(tmp_path, [], 10)
     with pytest.raises(SystemExit):
@@ -88,6 +88,14 @@ def test_atomic_replace_and_remove(run, tmp_path):
     assert len(captions.search(tmp_path, ["river"], 10)) == 2
     run(YOUTUBE, None, extra=("--delete",))
     assert captions.search(tmp_path, [], 10) == [kick]
+
+
+def test_legacy_kick_link_preserves_numeric_range(run, tmp_path):
+    legacy = KICK.replace("example/videos/", "video/")
+    run(legacy, SRT, "poker")
+    [doc] = captions.search(tmp_path, ["flop"], 1)
+    assert doc["source"] == legacy
+    assert (doc["start_seconds"], doc["end_seconds"]) == (3723.1, 3726)
 
 
 def test_rights_and_age_gate(run, tmp_path):
