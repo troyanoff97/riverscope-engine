@@ -1,3 +1,4 @@
+import { t, locale } from './i18n.js';
 const paths = {
   poker: 'M12 2C9 6 3 8 3 13a5 5 0 0 0 8 4l-2 5h6l-2-5a5 5 0 0 0 8-4c0-5-6-7-9-11Z',
   cs2: 'M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 12h.1',
@@ -36,7 +37,7 @@ export const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
-export const num = (n) => Number(n).toLocaleString('en-US');
+export const num = (n) => Number(n).toLocaleString(locale);
 export const safe = (url) => {
   try {
     const parsed = new URL(url);
@@ -71,9 +72,9 @@ export function share() {
   $('#share').onclick = async () => {
     try {
       await navigator.clipboard.writeText(location.href);
-      toast('Link copied');
+      toast(t('Ссылка скопирована', 'Link copied'));
     } catch {
-      window.prompt('Copy this link', location.href);
+      window.prompt(t('Скопируйте ссылку', 'Copy this link'), location.href);
     }
   };
 }
@@ -99,15 +100,15 @@ export function timeline(total, current, render, delay = 1400) {
     clearInterval(clock);
     clock = 0;
     play.innerHTML = ico('play', 20);
-    play.setAttribute('aria-label', 'Play');
-    play.title = 'Play (Space)';
+    play.setAttribute('aria-label', t('Воспроизвести', 'Play'));
+    play.title = t('Воспроизвести (Пробел)', 'Play (Space)');
   }
   function run() {
     stop();
     if (current === total - 1) show(0);
     play.innerHTML = ico('pause', 20);
-    play.setAttribute('aria-label', 'Pause');
-    play.title = 'Pause';
+    play.setAttribute('aria-label', t('Пауза', 'Pause'));
+    play.title = t('Пауза', 'Pause');
     clock = setInterval(() => show(current + 1), delay / speed);
   }
   const jump = (i) => {
@@ -121,7 +122,7 @@ export function timeline(total, current, render, delay = 1400) {
   range.oninput = () => jump(Number(range.value));
   speedBtn.onclick = () => {
     speed = { 1: 1.5, 1.5: 2, 2: 0.5, 0.5: 1 }[speed];
-    speedBtn.textContent = speed + '×';
+    speedBtn.textContent = num(speed) + '×';
     if (clock) run();
   };
   document.onkeydown = (e) => {
@@ -143,5 +144,5 @@ export function timeline(total, current, render, delay = 1400) {
   return { stop, jump };
 }
 export function controls(extra = '') {
-  return `<div class="transport"><input aria-label="Replay position" id="range" type="range" min="0"><div class="deck"><div class="group">${btn('reset', 'Restart', 'restart')}<span id="counter"></span></div><div class="group center">${btn('prev', 'Previous step', 'prev')}${btn('play', 'Play', 'play')}${btn('next', 'Next step', 'next')}</div><div class="group"><button id="speed" title="Playback speed" aria-label="Change playback speed">1×</button>${extra}</div></div></div>`;
+  return `<div class="transport"><input aria-label="${t('Позиция повтора', 'Replay position')}" id="range" type="range" min="0"><div class="deck"><div class="group">${btn('reset', t('В начало', 'Restart'), 'restart')}<span id="counter"></span></div><div class="group center">${btn('prev', t('Предыдущий шаг', 'Previous step'), 'prev')}${btn('play', t('Воспроизвести', 'Play'), 'play')}${btn('next', t('Следующий шаг', 'Next step'), 'next')}</div><div class="group"><button id="speed" title="${t('Скорость', 'Playback speed')}" aria-label="${t('Изменить скорость', 'Change playback speed')}">1×</button>${extra}</div></div></div>`;
 }

@@ -3,7 +3,7 @@
 [![Engine checks](https://github.com/troyanoff97/riverscope-engine/actions/workflows/checks.yml/badge.svg)](https://github.com/troyanoff97/riverscope-engine/actions/workflows/checks.yml)
 [![Publish explorer](https://github.com/troyanoff97/riverscope-engine/actions/workflows/pages.yml/badge.svg)](https://github.com/troyanoff97/riverscope-engine/actions/workflows/pages.yml)
 
-[**Open the explorer**](https://troyanoff97.github.io/riverscope-engine/) · [Go collector](https://github.com/troyanoff97/riverscope-collector) · [Import results](https://troyanoff97.github.io/riverscope-engine/#pipeline) · [Run locally](#run-locally)
+[**Открыть на русском**](https://troyanoff97.github.io/riverscope-engine/) · [**Explore in English**](https://troyanoff97.github.io/riverscope-engine/?lang=en) · [Go collector](https://github.com/troyanoff97/riverscope-collector) · [Import results](https://troyanoff97.github.io/riverscope-engine/#pipeline) · [Run locally](#run-locally)
 
 How did Brian Rast win the final hand of the 2023 Poker Players Championship? RiverScope reconstructs the 26 steps of [hand 85](https://troyanoff97.github.io/riverscope-engine/#poker/85), shows the pot at each decision and checks the final stacks against the source. The same search box finds a CS2 clutch or a monthly gaming report.
 
@@ -17,6 +17,8 @@ How did Brian Rast win the final hand of the 2023 Poker Players Championship? Ri
 | [Esports](https://troyanoff97.github.io/riverscope-engine/#cs2) | Follow the surviving side through a 1v3. A round can end on the bomb timer. | [Desktop](docs/cs2.png) · [Mobile](docs/cs2-mobile.png) |
 | [Casino](https://troyanoff97.github.io/riverscope-engine/#casino/2026-11) | Switch from slots to poker. Check the result in the regulator’s workbook and PDF. | [Desktop](docs/casino.png) · [Mobile](docs/casino-mobile.png) |
 | [Pipeline](https://troyanoff97.github.io/riverscope-engine/#pipeline) | Replay an interrupted transfer, an HTTP 429 and a successful range request. | [Recorded run](https://github.com/troyanoff97/riverscope-collector/blob/main/reports/loopback.json) |
+
+The explorer opens in Russian. Switch languages in the header to keep the same hand, round, month or streaming provider in view. The [source status panel](https://troyanoff97.github.io/riverscope-engine/#pipeline) reads the collector’s [runtime status](https://riverscope-collector.onrender.com/v1/status) independently of the recorded imports. It shows the last successful refresh, error category and next permitted retry when available. Restarting the collector clears this history.
 
 Press `/` to search. Try `Rast`, `Mirage 1v3` or `2024-12`. GitHub Pages serves a compact selection of real records with browser-side search. [Streams](https://troyanoff97.github.io/riverscope-engine/#live) uses the Go service on Render, which may need a minute to wake up. The public deployment reads recent PokerStars and ESL Counter-Strike uploads via YouTube channel feeds. Twitch, KICK and broader YouTube search need [server credentials](https://github.com/troyanoff97/riverscope-collector#live-discovery). Broadcasts stay on the original platforms, outside the offline index and model context.
 

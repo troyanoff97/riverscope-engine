@@ -789,3 +789,43 @@ tbody th small {
     display: none;
   }
 }
+
+@media (max-width: 360px) {
+  .stage-info time {
+    display: none;
+  }
+}
+:lang(ru) nav a {
+  white-space: nowrap;
+}
+@media (max-width: 830px) {
+  :lang(ru) nav svg {
+    display: none;
+  }
+}
+@media (max-width: 510px) {
+  :lang(ru) nav a {
+    font-size: clamp(11px, 3.25vw, 13px);
+  }
+  .section-head .filter {
+    min-width: 0;
+    flex: 1;
+  }
+  .section-head .select:has(#variant) {
+    max-width: 48%;
+  }
+  :lang(ru) .head h1 {
+    font-size: clamp(21px, 6vw, 26px);
+  }
+}
+@media (max-width: 370px) {
+  #github {
+    display: none;
+  }
+  .tools {
+    gap: 9px;
+  }
+  :lang(ru) .volume {
+    font-size: 9px;
+  }
+}

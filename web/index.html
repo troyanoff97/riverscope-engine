@@ -1,34 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#0d100f" />
-    <title>RiverScope · Poker replay</title>
+    <title>RiverScope · Повтор раздачи</title>
     <meta
       name="description"
-      content="Explore WSOP hand histories, CS2 clutch rounds and public gaming reports. Follow each result back to the data."
+      content="Повторы раздач WSOP, раунды CS2, отчёты казино и работа системы сбора данных на Go и Python."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="RiverScope · Poker, CS2 and iGaming data" />
+    <meta property="og:title" content="RiverScope · Покер, CS2 и данные iGaming" />
     <meta
       property="og:description"
-      content="Replay a WSOP hand, study a CS2 clutch or inspect the pipeline behind 21.6 million hand histories."
+      content="Откройте финальную раздачу WSOP, разберите раунд CS2 и проверьте, как обработаны 21,6 млн историй раздач."
     />
     <meta property="og:url" content="https://troyanoff97.github.io/riverscope-engine/" />
     <meta
       property="og:image"
       content="https://troyanoff97.github.io/riverscope-engine/assets/replay.png"
     />
-    <meta
-      property="og:image:alt"
-      content="A poker table with the fourth street of WSOP hand 85 and an action timeline"
-    />
+    <meta property="og:image:alt" content="Покерный стол и ход раздачи № 85 на WSOP" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="explore.css" />
+    <link rel="stylesheet" href="status.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
@@ -41,6 +39,9 @@
         <nav aria-label="Explore"></nav>
         <div class="tools">
           <button id="search" aria-label="Search archive" title="Search archive (/)"></button>
+          <a id="lang" href="?lang=en" hreflang="en" aria-label="Switch to English"
+            ><b>RU</b><i>/</i>EN</a
+          >
           <a
             class="icon"
             id="github"
@@ -51,9 +52,9 @@
         </div>
       </div>
     </header>
-    <main id="main" class="wrap" tabindex="-1"><p role="status">Opening the archive…</p></main>
+    <main id="main" class="wrap" tabindex="-1"><p role="status">Загружаем архив…</p></main>
     <footer class="wrap">
-      <span>RiverScope <span class="muted">/</span> Data explorer</span
+      <span>RiverScope <span class="muted">/</span> <span id="edition">Архив данных</span></span
       ><a href="#sources">Sources &amp; privacy</a
       ><a href="https://github.com/troyanoff97/riverscope-collector">Go collector ↗</a
       ><a href="https://github.com/troyanoff97/riverscope-engine">Python engine ↗</a>
