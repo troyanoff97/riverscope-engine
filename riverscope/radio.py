@@ -215,6 +215,20 @@ def audio(station):
             )
 
 
+def complete_words(tokens, timestamps, pending, duration):
+    """Keep the last SentencePiece word until we see whether the next block extends it."""
+    # This model marks the first piece of each word with a space. A receiver
+    # can connect mid-word, so discard an initial suffix without a prefix.
+    starts = [i for i, piece in enumerate(tokens) if piece.startswith(" ")]
+    if not starts:
+        return pending + "".join(tokens) if pending else "", "", duration
+    first = 0 if pending else starts[0]
+    last = starts[-1]
+    ready = (pending + "".join(tokens[first:last])).strip()
+    tail = "".join(tokens[last:]).strip()
+    return ready, tail, min(duration, timestamps[last])
+
+
 def transcribe(rec, frames, stop):
     # MP3 arrives in bursts. Anchor the first block to reception, then use the
     # sample clock so CPU time and buffering cannot accumulate in the timestamps.
@@ -222,6 +236,8 @@ def transcribe(rec, frames, stop):
     elapsed = 0
     origin = None
     first = True
+    pending = ""
+    cue_start = None
     for samples in frames:
         if stop.is_set():
             return
@@ -241,7 +257,12 @@ def transcribe(rec, frames, stop):
             end = origin + duration
             if end - now > 1:
                 raise ValueError("Invalid stream clock")
-            yield rec.get_result(stream).strip().capitalize(), origin, end
+            text, pending, boundary = complete_words(
+                rec.tokens(stream), rec.timestamps(stream), pending, duration
+            )
+            cue_end = origin + boundary
+            yield text.capitalize(), cue_start if cue_start is not None else origin, cue_end
+            cue_start = cue_end
             # Retain the encoder and buffered frames across passage boundaries.
             rec.reset(stream)
             origin, elapsed = end, 0

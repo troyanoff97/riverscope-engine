@@ -97,6 +97,16 @@ def test_verification_uses_collector_and_drops_stale_or_invalid_results(monkeypa
     assert not radio.verified("http://127.0.0.1:8080")
 
 
+def test_join_split_words_and_flush_the_tail_on_silence():
+    text, pending, boundary = radio.complete_words(
+        ["NY", " WIND", " TH", "IR"], [0.1, 1, 11.3, 11.6], "", 12
+    )
+    assert (text, pending, boundary) == ("WIND", "THIR", 11.3)
+    text, pending, boundary = radio.complete_words(["TY", " MI", "LES"], [0, 1.2, 1.6], pending, 12)
+    assert (text, pending, boundary) == ("THIRTY", "MILES", 1.2)
+    assert radio.complete_words([], [], pending, 12) == ("MILES", "", 12)
+
+
 def test_clock_tracks_audio_not_arrival_bursts(monkeypatch):
     class Decoder:
         def create_stream(self):
@@ -111,15 +121,18 @@ def test_clock_tracks_audio_not_arrival_bursts(monkeypatch):
         def is_ready(self, stream):
             return False
 
-        def get_result(self, stream):
-            return "HELLO"
+        def tokens(self, stream):
+            return [" HELLO", " WORLD"]
+
+        def timestamps(self, stream):
+            return [0.1, 11.25]
 
     # Six seconds of initial buffering, followed by irregular delivery.
     clock = iter([100, 100, 100, 106, 106, 106, 116, 124])
     monkeypatch.setattr(radio.time, "time", lambda: next(clock))
     frames = [range(radio.RATE * 2)] * 12
     words = list(radio.transcribe(Decoder(), frames, threading.Event()))
-    assert words == [("Hello", 94, 106), ("Hello", 106, 118)]
+    assert words == [("Hello", 94, 105.25), ("World hello", 105.25, 117.25)]
 
 
 def test_worker_recovers_from_failed_receiver(index, monkeypatch):
