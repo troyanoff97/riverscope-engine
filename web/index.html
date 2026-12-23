@@ -9,6 +9,22 @@
       name="description"
       content="Explore WSOP hand histories, CS2 clutch rounds and public gaming reports. Follow each result back to the data."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="RiverScope · Poker, CS2 and iGaming data" />
+    <meta
+      property="og:description"
+      content="Replay a WSOP hand, study a CS2 clutch or inspect the pipeline behind 21.6 million hand histories."
+    />
+    <meta property="og:url" content="https://troyanoff97.github.io/riverscope-engine/" />
+    <meta
+      property="og:image"
+      content="https://troyanoff97.github.io/riverscope-engine/assets/replay.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="A poker table with the fourth street of WSOP hand 85 and an action timeline"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
@@ -54,7 +70,7 @@
           /><button class="close icon" type="button" aria-label="Close search">×</button>
         </div>
       </form>
-      <div id="results"></div>
+      <div id="results" aria-live="polite"></div>
     </dialog>
     <div id="toast" role="status"></div>
   </body>

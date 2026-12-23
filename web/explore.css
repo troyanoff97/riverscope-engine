@@ -40,6 +40,17 @@ dialog::backdrop {
   padding: 16px;
   color: #dce2e5;
 }
+#results article {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.archive-tools {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 6px;
+}
 #results p {
   padding: 6px;
   line-height: 1.6;

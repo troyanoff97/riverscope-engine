@@ -117,22 +117,27 @@ function searchRows(p, c, g) {
     ]),
   ];
 }
-let rows, finalHand;
+const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
+let rows, finalHand, request;
 function filter() {
+  request?.abort();
   const term = query.value
     .toLowerCase()
     .trim()
     .replace(/раст[ау]?/g, 'rast')
     .replace(/покер/g, 'poker')
     .replace(/один против троих|1 против 3/g, '1v3')
-    .replace(/мираж/g, 'mirage');
+    .replace(/мираж/g, 'mirage')
+    .replace(/^(?:wsop|hand|раздача)\s*[-№#]?\s*(\d{1,3})$/, 'hand #$1');
   const final =
     finalHand &&
     /rast|wsop|poker players championship/.test(term) &&
     /final|last|последн|финал/.test(term);
   const keys = final ? ['wsop', 'final'] : term.split(/\s+/);
   const list = keys[0]
-    ? rows.filter((row) => keys.every((k) => row.join(' ').toLowerCase().includes(k)))
+    ? /^hand #\d+$/.test(term)
+      ? rows.filter((row) => row[0] === 'poker/' + Number(term.slice(6)))
+      : rows.filter((row) => keys.every((k) => row.join(' ').toLowerCase().includes(k)))
     : [rows[0], rows.find((r) => r[1] === 'Esports'), rows.find((r) => r[1] === 'Casino')];
   const results = list.filter(Boolean).slice(0, 20);
   out.innerHTML =
@@ -157,10 +162,12 @@ function filter() {
           `<a class="hit" href="#${esc(key)}">${ico(key.split('/')[0])}<span><strong>${esc(name)}</strong><small>${esc(sub)}</small></span>${ico('right')}</a>`,
       )
       .join('') +
-    (keys[0] ? '<button class="hit" id="ask">Ask local model ↗</button>' : '');
+    (local && term.length > 1
+      ? '<div class="archive-tools"><button class="primary" id="full">Search local archive</button><button class="primary" id="ask">Ask local model</button></div>'
+      : '');
   if ($('#ask')) {
-    if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') $('#ask').onclick = ask;
-    else $('#ask').remove();
+    $('#ask').onclick = () => searchLocal(true);
+    $('#full').onclick = () => searchLocal(false);
   }
   out.querySelectorAll('a').forEach(
     (a) =>
@@ -170,23 +177,46 @@ function filter() {
       }),
   );
 }
-async function ask() {
-  const q = query.value;
+async function searchLocal(ask) {
+  const q = query.value.trim();
+  request = new AbortController();
+  const { signal } = request;
   out.textContent = 'Checking local sources…';
   try {
-    const r = await fetch('api/ask', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: q }),
-    });
+    const r = await fetch(
+      ask ? 'api/ask' : 'api/search?q=' + encodeURIComponent(q),
+      ask
+        ? {
+            signal,
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: q }),
+          }
+        : { signal },
+    );
     if (!r.ok) throw Error();
     const data = await r.json();
-    if (q !== query.value) return;
-    out.innerHTML = `<p class="label">${esc(data.mode)}</p><p>${esc(data.answer)}</p>${data.sources.map((s) => `<p>${link(s.source, s.title)}</p>`).join('')}`;
+    if (signal.aborted) return;
+    if (ask) {
+      out.innerHTML = `<p class="label">${esc(data.mode)}</p><p>${esc(data.answer)}</p>${data.sources.map((s) => `<p>${link(s.source, s.title)}</p>`).join('')}`;
+      return;
+    }
+    out.innerHTML =
+      '<p class="label">Local archive</p>' +
+      (data
+        .map((s) => {
+          const replay = /^[a-z]+-\d+(?:-at-\d+-\d+)?$/i.test(s.id)
+            ? ` · <a class="source" target="_blank" rel="noopener" href="api/hands/${encodeURIComponent(s.id)}">Replay JSON ↗</a>`
+            : '';
+          return `<article><p><strong>${esc(s.title)}</strong><br>${esc(s.text)}</p><p>${link(s.source, 'Source')}${replay}</p></article>`;
+        })
+        .join('') || '<p>No matching record in the local archive.</p>');
   } catch {
-    out.textContent = 'Local API unavailable. Start the engine with FastAPI to ask questions.';
+    if (!signal.aborted)
+      out.textContent = 'Local API unavailable. Start the engine with FastAPI and retry.';
   }
 }
+dialog.onclose = () => request?.abort();
 async function finder() {
   dialog.showModal();
   query.value = '';
@@ -205,7 +235,7 @@ async function finder() {
 }
 $('#lookup').onsubmit = (e) => {
   e.preventDefault();
-  out.querySelector('a')?.click();
+  out.querySelector('a.hit, #full')?.click();
 };
 query.oninput = () => {
   if (rows) filter();
