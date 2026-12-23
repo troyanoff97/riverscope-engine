@@ -3,8 +3,8 @@ import { ru, t, locale } from './i18n.js';
 import { sourceHealth } from './status.js';
 import { poker, variantName } from './poker.js';
 import { cs2, casino, pipeline } from './explore.js';
-import { attribution, localEngine } from './evidence.js';
-import { streams } from './streams.js';
+import { attribution, hostedEngine, localEngine } from './evidence.js';
+import { origin, streams } from './streams.js';
 
 const tabs = {
   poker: t('Покер', 'Poker'),
@@ -140,8 +140,8 @@ function sources() {
     [
       t('Эфиры и видео', 'Live sources'),
       t(
-        'Прямые эфиры поступают через API Kick. Видео YouTube загружаются из официальных лент PokerStars и ESL Counter-Strike или через YouTube Data API. Для поиска нужны названия, каналы, язык, даты и доступные описания. На сайте они обрабатываются во вкладке. В локальной версии открытие ленты или фоновое обновление запрашивает данные у сборщика и обновляет индекс в памяти на срок до 24 часов с момента сбора. Очистить его можно в разделе «Сбор данных». Локальная модель выбирает цитаты. Свои субтитры остаются на компьютере до удаления. Сайт не хранит видеозаписи.',
-        'Live listings come from the Kick API. YouTube videos come from the official PokerStars and ESL Counter-Strike feeds or the YouTube Data API. Search uses titles, channels, languages, dates and available descriptions in the current tab. Locally, opening a feed or running a background refresh contacts the collector and updates an in-memory index for up to 24 hours from collection. Clear it in Pipeline. The local model selects quotes. Imported captions stay on your computer until removed. RiverScope stores no video files.',
+        'Прямые эфиры поступают через API Kick. Видео YouTube загружаются из официальных лент PokerStars и ESL Counter-Strike или через YouTube Data API. Для поиска нужны названия, каналы, язык, даты и доступные описания. Сервис обновляет индекс при открытии ленты и в фоне. Метаданные хранятся в памяти до 24 часов с момента сбора. В локальной версии индекс можно очистить в разделе «Сбор данных». Свои субтитры остаются на компьютере до удаления. Сайт не хранит видеозаписи.',
+        'Live listings come from the Kick API. YouTube videos come from the official PokerStars and ESL Counter-Strike feeds or the YouTube Data API. Search uses titles, channels, languages, dates and available descriptions. Opening a feed or running a background refresh updates the index. Metadata stays in memory for up to 24 hours from collection. In the local edition, you can clear this index in Pipeline. Imported captions stay on your computer until removed. RiverScope stores no video files.',
       ),
       'https://www.youtube.com/t/terms',
     ],
@@ -159,10 +159,10 @@ function sources() {
  ${
    ru
      ? `<h2>Конфиденциальность</h2>
- <p>На публичном сайте поиск выполняется в браузере. В локальной версии запрос можно отправить на свой сервер и в локальную модель. RiverScope не использует аналитические сервисы и файлы cookie для отслеживания. Хостинг обрабатывает технические данные запросов, в том числе IP-адреса. При просмотре превью в разделе «Эфиры» площадка может получить ваш IP-адрес. Ссылки открываются на сайтах площадок.</p>
+ <p>Когда вы задаёте вопрос модели на сайте, RiverScope отправляет его на свой сервер в Render. Модель работает там же. Приложение не записывает текст вопроса в журнал и не передаёт его сторонним API. В локальной версии вопросы обрабатываются на вашем компьютере. RiverScope не использует аналитические сервисы и файлы cookie для отслеживания. Хостинг обрабатывает технические данные запросов, в том числе IP-адреса. При просмотре превью в разделе «Эфиры» площадка может получить ваш IP-адрес. Ссылки открываются на сайтах площадок.</p>
  <p>Используя функции YouTube, вы принимаете ${link('https://www.youtube.com/t/terms', 'условия YouTube')}. Подробнее о защите данных читайте в политиках ${link('https://policies.google.com/privacy', 'Google')} и ${link('https://kick.com/privacy-policy', 'Kick')}.</p>
  <p>Для исправления или удаления данных ${link('https://github.com/troyanoff97/riverscope-engine/issues', 'создайте обращение на GitHub')}. Не указывайте в нём личные данные.</p>`
-     : `<h2>Privacy</h2><p>Search runs in your browser on the public site. The local edition can also send questions to your own search server and local model. RiverScope uses no tracking cookies or analytics. The site host processes technical request data such as IP addresses. Opening Streams may load thumbnails from the original provider and send your IP address to that provider. External links take you to the platform’s own site.</p>
+     : `<h2>Privacy</h2><p>When you ask the model a question on the public site, RiverScope sends it to its server on Render. The model runs on that server. The app does not log question text or forward it to third-party APIs. The local edition processes questions on your computer. RiverScope uses no tracking cookies or analytics. The site host processes technical request data such as IP addresses. Opening Streams may load thumbnails from the original provider and send your IP address to that provider. External links take you to the platform’s own site.</p>
  <p>By using the YouTube features, you agree to the ${link('https://www.youtube.com/t/terms', 'YouTube Terms of Service')}. See the ${link('https://policies.google.com/privacy', 'Google Privacy Policy')} and ${link('https://kick.com/privacy-policy', 'Kick privacy policy')}.</p>
  <p>For corrections or removal requests, ${link('https://github.com/troyanoff97/riverscope-engine/issues', 'open an issue')} without including private information.</p>`
  }</div>`;
@@ -231,6 +231,70 @@ function searchRows(p, c, g) {
   ];
 }
 let rows, finalHand, request;
+
+function hostedActions() {
+  const examples = [
+    t('Как Брайан Раст выиграл последнюю раздачу?', 'How did Brian Rast win the final hand?'),
+    'Mirage 1v3',
+    t('Выручка казино за 2024-12', 'Casino revenue for 2024-12'),
+  ];
+  return query.value.trim().length > 1
+    ? `<div class="archive-tools"><button type="button" class="primary" id="hosted">${ico('layers',16)} ${t('Спросить Qwen', 'Ask Qwen')}</button></div>`
+    : `<div class="label">${t('Спросить Qwen по архиву', 'Ask Qwen about the archive')}</div>
+       <div class="ask-examples">${examples.map((q) => `<button type="button">${esc(q)}</button>`).join('')}</div>`;
+}
+
+async function askHosted() {
+  const question = query.value.trim();
+  if (question.length < 2) return;
+  request?.abort();
+  request = new AbortController();
+  const { signal } = request;
+  out.innerHTML = `<div class="ask-progress">${ico('clock', 16)}<span>${t(
+    'Проверяем источники. Первый ответ может занять около минуты.',
+    'Checking sources. The first reply can take about a minute.',
+  )}</span><button type="button">${t('Отменить', 'Cancel')}</button></div>`;
+  $('button', out).onclick = filter;
+  try {
+    const r = await fetch(origin + '/v1/ask', {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(85000)]),
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, domain: 'all', locale: t('ru', 'en') }),
+    });
+    if (!r.ok) throw Error();
+    const data = await r.json();
+    if (signal.aborted) return;
+    const generated = data.mode === 'hosted model · extractive';
+    const label = generated
+      ? esc(data.model) + ' · ' + t('Модель выбрала записи', 'Model-selected records')
+      : t('Поиск по индексу без модели', 'Index results without model selection');
+    out.innerHTML = data.sources.length
+      ? `<p class="label">${label} · ${num(data.elapsed_ms)} ${t('мс','ms')}</p>
+         <p>${esc(data.answer).replaceAll('\n','<br>')}</p>` + data.sources.map((s, i) => {
+          const route = /^#(?:poker|casino|cs2)\/[a-z0-9-]+$/.test(s.route)
+            ? ` · <a class="source" href="${esc(s.route)}">${t('Открыть запись','View record')}</a>` : '';
+          return `<article>${link(s.source, `[${i + 1}] ${s.provider ? attribution(s) : s.title}`)}${route}</article>`;
+        }).join('')
+      : `<p>${t('В подборке нет подтверждения. Попробуйте «WSOP 85» или «Mirage 1v3».',
+        'No matching evidence. Try WSOP 85 or Mirage 1v3.')}</p>`;
+    out.querySelectorAll('a[href^="#"]').forEach((a) => {
+      a.onclick = () => {
+        dialog.close();
+        if (a.hash === location.hash) render();
+      };
+    });
+  } catch {
+    if (signal.aborted) return;
+    out.textContent = t('Сервер занят или недоступен. Можно искать в подборке на сайте.',
+      'The server is busy or unavailable. You can still search this page.');
+  }
+  out.insertAdjacentHTML('beforeend', `<div class="ask-examples"><button type="button">${t(
+    'К результатам поиска', 'Back to search results',
+  )}</button></div>`);
+  $('button', out).onclick = filter;
+}
+
 function filter() {
   request?.abort();
   const term = query.value
@@ -259,6 +323,7 @@ function filter() {
         ];
   const results = list.filter(Boolean).slice(0, 20);
   out.innerHTML =
+    (hostedEngine ? hostedActions() : '') +
     `<div class="label">${keys[0] ? t('Найдено ' + list.length, list.length + ' results') : t('Примеры из архива', 'Explore the archive')}</div>` +
     (final
       ? ru
@@ -285,6 +350,13 @@ function filter() {
     (localEngine && term.length > 1
       ? `<div class="archive-tools"><button class="primary" id="full">${t('Поиск по полному архиву', 'Search local archive')}</button><button class="primary" id="ask">${t('Спросить локальную модель', 'Ask local model')}</button></div>`
       : '');
+  if ($('#hosted')) $('#hosted').onclick = askHosted;
+  out.querySelectorAll('.ask-examples button').forEach((example) => {
+    example.onclick = () => {
+      query.value = example.textContent;
+      askHosted();
+    };
+  });
   if ($('#ask')) {
     $('#ask').onclick = () => searchLocal(true);
     $('#full').onclick = () => searchLocal(false);

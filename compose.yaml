@@ -1,6 +1,8 @@
 services:
   collector:
-    build: ../riverscope-collector
+    build:
+      context: ../riverscope-collector
+      target: collector
     environment:
       - KICK_CLIENT_ID
       - KICK_CLIENT_SECRET

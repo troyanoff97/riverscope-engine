@@ -1,25 +1,42 @@
 # From a livestream listing to a cited answer
 
-[Try the browser search](https://troyanoff97.github.io/riverscope-engine/#live) · [Go feed contract](https://github.com/troyanoff97/riverscope-collector#live-discovery) · [Start the local model](../README.md#offline-answers-with-sources)
+[Ask Qwen on Kick](https://troyanoff97.github.io/riverscope-engine/#live/kick) · [Go feed contract](https://github.com/troyanoff97/riverscope-collector#live-discovery) · [Start the local model](../README.md#offline-answers-with-sources)
 
-The public website searches one feed in the current tab. A question stays in that tab. The local edition uses SQLite FTS5 retrieval and a local language model to select evidence from up to three candidates. It works with a CPU and a small GGUF model.
+A visitor can ask a question without an account. The public page shows instant matches from the current feed while Go forwards the question to FastAPI on Render. Python searches SQLite FTS5, then Qwen2.5 0.5B Instruct selects evidence from at most three records using constrained generation. The model runs alongside Python on CPU. Only the application can construct citations. A question enters the service only when a visitor asks it or selects an example. No external inference service receives it.
+
+Use [Index status](https://riverscope-collector.onrender.com/v1/index) to inspect model readiness, item counts, per-feed timestamps and the last successful refresh. The [public dashboard](https://troyanoff97.github.io/riverscope-engine/#pipeline) combines these with provider health.
 
 ```mermaid
 flowchart LR
     K[Kick API] --> G[Go collector]
     Y[YouTube channel feeds] --> G
-    G -->|Current selection| P[Public browser search]
+    G -->|Current selection| P[Immediate browser matches]
+    W[GitHub Actions] -->|Refresh every 30 min| G
     G -->|Validated snapshots| S[(In-memory FTS5)]
     V[Owned VTT or SRT] --> C[(Local caption index)]
     S --> R[Filtered retrieval]
     C --> R
-    R --> Q[Local Qwen]
+    R --> Q[Qwen on the same host]
     Q -->|Evidence indices| A[Python validation]
     R -->|Original passages| A
     A --> UI[Quotes and source links]
 ```
 
-## Reproduce a run
+## Public endpoint
+
+```sh
+curl --max-time 105 -fsS https://riverscope-collector.onrender.com/v1/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"Кто сейчас в эфире?","domain":"streams","provider":"kick","topic":"cs2","locale":"ru"}'
+```
+
+Switch to `{"question":"What did PokerStars publish?","domain":"streams","provider":"youtube","topic":"poker","locale":"en"}` for YouTube. The archive also accepts `{"question":"Кто выиграл раздачу WSOP 85?","domain":"archive"}`. The public archive searches the exact 83 hands, 28 round excerpts and 89 monthly reports in the website exports. Each archive citation includes a deep link to the corresponding hand, round or month.
+
+The [scheduled workflow](https://github.com/troyanoff97/riverscope-collector/actions/workflows/refresh.yml) requests an indexing cycle twice an hour. It checks model readiness, feed age and counts for CS2 and poker on both platforms. Only the counters and UTC times appear in the run summary. The process also checks for updates every five minutes while awake. Kick snapshots are eligible after five minutes and YouTube after fifteen. Interactive queries can refresh Kick after 90 seconds. Age-restricted casino topics require an explicit choice.
+
+[Render Free](https://render.com/docs/free) can sleep after 15 idle minutes. A cold start rebuilds the in-memory indexes. [GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can delay or drop scheduled runs and disables schedules in public repositories after 60 days of repository inactivity. The demo samples current listings and can miss short broadcasts. Without model inference, the site labels verified retrieval and browser matches separately.
+
+## Reproduce a local run
 
 Start Compose with the model profile as described in the README. The local Go service uses your own Kick application credentials. The two YouTube channel feeds work without a key. A missing provider does not block the other.
 
@@ -56,7 +73,7 @@ The engine's `RIVERSCOPE_COLLECTOR` setting is `local` by default (loopback port
 
 The collector samples up to 24 streams per selection. Queries filter the source, topic, age restrictions, language and live status before presenting results. FTS5 uses prefix terms and BM25 within each feed. Channel matches have the highest weight. A model answer stays within one provider. Metadata cannot establish what a speaker said. Requests for spoken content require the caption index.
 
-Remote text is untrusted. The local model returns only evidence indices under a JSON schema. Python checks every index, then retrieves the exact passages and constructs source references. Invalid model output or a stopped model produces `retrieved record`. No matches produce `no evidence`. The public site labels its own browser retrieval separately.
+Remote text is untrusted. The model returns only evidence indices under a JSON schema. Python checks every index, then retrieves the exact passages and constructs source references. Invalid model output or a stopped model produces `retrieved record`. No matches produce `no evidence`. A successful public inference reports `hosted model · extractive`. This is extractive RAG. Model output cannot create URLs, amounts or dialogue.
 
 ## Disconnect and verify
 

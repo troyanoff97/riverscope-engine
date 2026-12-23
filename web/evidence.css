@@ -32,6 +32,7 @@
 }
 .ask-row input {
   width: 100%;
+  min-width: 0;
   border: 1px solid #44494d;
   background: var(--bg);
   border-radius: 8px;
@@ -50,17 +51,18 @@
   background: #d9ff93;
 }
 .ask-examples {
-  gap: 4px 22px;
+  gap: 8px;
   margin-top: 10px;
 }
 .ask-examples button {
-  padding: 4px 0;
+  border: 1px solid #3e4549;
+  border-radius: 18px;
+  padding: 6px 12px;
+  color: var(--text);
   text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: #495155;
 }
 .ask-examples button:hover {
+  border-color: var(--lime);
   color: var(--lime);
 }
 .feed-reply:not(:empty) {
@@ -120,4 +122,50 @@
 }
 .source-health > button {
   margin: 10px 20px 18px;
+}
+
+.ask-heading label,
+.rag-mark,
+.ask-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.rag-mark {
+  font: 13px var(--mono);
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--lime);
+  background: #26341c;
+}
+.ask-help,
+.ask-progress,
+.ask-error {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ask-help {
+  margin-top: 9px;
+}
+.ask-progress button,
+.feed-reply .note strong {
+  color: var(--lime);
+}
+.ask-progress {
+  flex-wrap: wrap;
+}
+.ask-progress button {
+  padding-block: 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ask-error {
+  color: #ffc686;
+}
+.feed-reply li > div,
+.feed-reply .source {
+  min-width: 0;
+  max-width: 100%;
 }

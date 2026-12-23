@@ -30,6 +30,23 @@
   font-size: 13px;
   color: var(--muted);
 }
+.index-health {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  border-top: 1px solid var(--line);
+  padding: 14px 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.index-health strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+.index-health .ready,
 .health-grid [data-state='ok'] span {
   color: var(--lime);
 }
@@ -38,6 +55,9 @@
   color: #ffc686;
 }
 @media (max-width: 750px) {
+  .index-health {
+    padding: 12px 14px;
+  }
   .health-grid {
     grid-template-columns: minmax(0, 1fr);
   }

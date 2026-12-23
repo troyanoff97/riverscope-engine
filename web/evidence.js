@@ -4,6 +4,8 @@ import { searchFeed } from './feed-search.js';
 
 export const localEngine = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 
+export const hostedEngine = location.hostname === 'troyanoff97.github.io';
+
 function clock(seconds) {
   const parts = [Math.floor(seconds / 60), Math.floor(seconds % 60)];
   return parts.map((n) => String(n).padStart(2, '0')).join(':');
@@ -36,7 +38,8 @@ const examples = {
   ],
 };
 
-function results(mode, docs, question) {
+function results(data, question) {
+  const { mode, sources: docs, model, elapsed_ms: ms } = data;
   if (!docs.length && /сказа|говори|субтитр|said|captions?/i.test(question)) {
     return `<p class="note">${t(
       'В метаданных нет речи из видео. Для такого запроса нужны подходящие субтитры в локальном архиве.',
@@ -47,13 +50,26 @@ function results(mode, docs, question) {
     'В доступных источниках совпадений нет. Попробуйте имя канала или слово из названия.',
     'No evidence found. Try a channel name or a word from the title.',
   )}</p>`;
-  const label = mode === 'local model · extractive'
-    ? t('Локальная модель выбрала цитаты', 'Passages selected by the local model')
-    : t('Совпадения в источниках', 'Matching passages');
   const channels = [...new Set(docs.map((doc) => doc.channel))].join(', ');
   const headline = docs[0].kind === 'caption' ? t('Из субтитров', 'From captions')
     : docs[0].provider === 'kick' ? t('В выборке Kick', 'In the Kick snapshot')
     : t('Видео на YouTube', 'YouTube uploads');
+  let label = t('Поиск в браузере', 'Browser search');
+  if (mode === 'hosted model · extractive') {
+    const name = esc(model || t('Серверная модель', 'Hosted model'));
+    label = `<strong>${name}</strong> · ${t('Модель выбрала цитаты', 'Model-selected passages')}`;
+    if (Number.isFinite(ms)) label += ' · ' + ms.toLocaleString(locale) + t(' мс', ' ms');
+  } else if (mode === 'local model · extractive') {
+    label = t('Локальная модель выбрала цитаты', 'Passages selected by the local model');
+  } else if (mode === 'retrieved record') {
+    label = t('Поиск по индексу без модели', 'Index results without model selection');
+  }
+  const collected = new Date(docs[0].fetched_at);
+  if (Number.isFinite(+collected)) {
+    label += ' · ' + t('Сбор ', 'Collected ') + collected.toLocaleString(locale, {
+      dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC',
+    }) + ' UTC';
+  }
   return `<p class="feed-summary">${headline} — ${esc(channels)}</p>
     <p class="note">${label}</p><ol>${docs.map((doc, i) =>
     `<li><span class="ref-number">[${i + 1}]</span><div><b>${esc(doc.text)}</b>
@@ -61,40 +77,49 @@ function results(mode, docs, question) {
   ).join('')}</ol>`;
 }
 
-export function evidenceBox(host, feed, topic, mature, signal) {
+export function evidenceBox(host, feed, topic, mature, signal, origin) {
   const provider = feed.source;
   const prompts = [...examples[provider]];
   if (provider === 'youtube' && topic === 'poker') {
     prompts[1] = t('Что опубликовал PokerStars?', 'What did PokerStars publish?');
   }
   const hint = provider === 'kick'
-    ? t('Канал, язык или слово из названия', 'Channel, language or title keyword')
-    : t('Канал, слово из названия или описания', 'Channel, title or description keyword');
+    ? t('Канал, язык, тема', 'Channel, language, topic')
+    : t('Канал или тема видео', 'Channel or video topic');
   const scope = localEngine
     ? t('Локальный RAG · метаданные и свои субтитры', 'Local RAG · metadata and imported captions')
-    : t('Поиск в браузере · метаданные', 'Browser search · metadata');
+    : hostedEngine
+      ? link('https://github.com/troyanoff97/riverscope-engine/blob/main/docs/stream-rag.md', t('Как работает RAG', 'How RAG works'))
+      : t('Поиск в браузере · метаданные', 'Browser search · metadata');
   host.innerHTML = `<form class="feed-ask panel">
-    <div class="ask-heading"><label for="feed-question">${t('Вопрос по ленте', 'Ask this feed')}</label>
-      <small>${scope}${localEngine ? '' : ' · ' + link('https://github.com/troyanoff97/riverscope-engine/blob/main/docs/stream-rag.md', t('Как работает RAG', 'How RAG works'))}</small></div>
+    <div class="ask-heading"><label for="feed-question">${hostedEngine ? `<span class="rag-mark">${ico('layers', 15)} RAG</span>` : ''}${t('Вопрос по ленте', 'Ask this feed')}</label>
+      <small>${scope}</small></div>
+    ${hostedEngine ? `<p class="ask-help">${t(
+      'Выберите пример или задайте вопрос. Модель на сервере отберёт цитаты из метаданных и покажет источники.',
+      'Pick an example or ask a question. The hosted model selects passages from feed metadata and cites its sources.',
+    )}</p>` : ''}
     <div class="ask-row"><input id="feed-question" type="search" autocomplete="off" minlength="2" maxlength="180" required placeholder="${hint}">
-      <button type="submit" class="primary">${ico('search', 16)}${localEngine ? t('Спросить', 'Ask') : t('Найти', 'Search')}</button></div>
+      <button type="submit" class="primary">${ico('search', 16)}${hostedEngine || localEngine ? t('Спросить', 'Ask') : t('Найти', 'Search')}</button></div>
     <div class="ask-examples">${prompts.map((q) => `<button type="button">${esc(q)}</button>`).join('')}</div>
     <div class="feed-reply" role="status"></div>
   </form>`;
   const form = $('form', host), input = $('input', form), reply = $('.feed-reply', form);
+  const submit = $('button[type=submit]', form);
   let request;
+  function cancel() {
+    request?.abort();
+    submit.disabled = false;
+    reply.replaceChildren();
+    input.setCustomValidity('');
+  }
   form.querySelectorAll('.ask-examples button').forEach((b) => {
     b.onclick = () => {
-      input.setCustomValidity('');
+      cancel();
       input.value = b.textContent;
       form.requestSubmit();
     };
   });
-  input.oninput = () => {
-    request?.abort();
-    reply.replaceChildren();
-    input.setCustomValidity('');
-  };
+  input.oninput = cancel;
   form.onsubmit = async (event) => {
     event.preventDefault();
     const question = input.value.trim();
@@ -103,26 +128,58 @@ export function evidenceBox(host, feed, topic, mature, signal) {
       input.reportValidity();
       return;
     }
-    request?.abort();
-    request = new AbortController();
-    const stop = AbortSignal.any([signal, request.signal]);
-    if (!localEngine) {
-      reply.innerHTML = results('search', searchFeed(feed, topic, question, { mature }), question);
+    const browserResults = () => results({ sources: searchFeed(feed, topic, question, { mature }) }, question);
+    if (!hostedEngine && !localEngine) {
+      reply.innerHTML = browserResults();
       return;
     }
-    reply.textContent = t('Ищу подтверждения в локальном индексе…', 'Checking the local index…');
+    cancel();
+    request = new AbortController();
+    const stop = AbortSignal.any([signal, request.signal]);
+    submit.disabled = true;
+    const status = localEngine
+      ? t('Ищу подтверждения в локальном индексе…', 'Checking the local index…')
+      : t('Qwen выбирает цитаты. Первый ответ может занять около минуты.', 'Qwen is selecting passages. The first reply can take about a minute.');
+    reply.innerHTML = `<div class="ask-progress">${ico('clock', 16)}<span>${status}</span><button type="button">${t('Отменить', 'Cancel')}</button></div>`;
+    $('button', reply).onclick = () => {
+      cancel();
+      input.focus();
+    };
+    const timeout = AbortSignal.timeout(hostedEngine ? 85000 : 40000);
+    if (hostedEngine) {
+      const preview = document.createElement('div');
+      reply.append(preview);
+      const showMatches = () => {
+        if (stop.aborted || !preview.isConnected) return;
+        const docs = searchFeed(feed, topic, question, { mature });
+        if (docs.length) preview.innerHTML = results({ sources: docs }, question);
+      };
+      if (feed.items) showMatches();
+      else host.addEventListener('feedready', showMatches, { once: true, signal: stop });
+    }
+    let limited = false;
     try {
-      const response = await fetch('api/ask', {
+      const response = await fetch(localEngine ? 'api/ask' : origin + '/v1/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.any([stop, AbortSignal.timeout(40000)]),
-        body: JSON.stringify({ domain: 'streams', provider, topic, question, mature }),
+        signal: AbortSignal.any([stop, timeout]),
+        redirect: 'error',
+        body: JSON.stringify({ domain: 'streams', provider, topic, question, mature, locale: t('ru', 'en') }),
       });
+      limited = response.status === 429;
       if (!response.ok) throw Error();
       const data = await response.json();
-      if (!stop.aborted) reply.innerHTML = results(data.mode, data.sources, question);
+      if (!stop.aborted) reply.innerHTML = results(data, question);
     } catch {
-      if (!stop.aborted) reply.textContent = t('Не удалось получить ответ от локального сервера.', 'Local engine unavailable.');
+      if (stop.aborted) return;
+      const message = limited ? t('Лимит запросов исчерпан. Повторите позже.', 'Rate limit reached. Try again later.')
+        : timeout.aborted ? t('Время ожидания истекло.', 'The request timed out.')
+        : localEngine ? t('Не удалось получить ответ от локального сервера.', 'Local engine unavailable.')
+        : t('Сервер RAG временно недоступен.', 'The RAG service is temporarily unavailable.');
+      reply.innerHTML = `<p class="ask-error">${message}</p>`;
+      if (hostedEngine && feed.items) reply.insertAdjacentHTML('beforeend', browserResults());
+    } finally {
+      if (!stop.aborted) submit.disabled = false;
     }
   };
 }

@@ -3,11 +3,15 @@
 [![Engine checks](https://github.com/troyanoff97/riverscope-engine/actions/workflows/checks.yml/badge.svg)](https://github.com/troyanoff97/riverscope-engine/actions/workflows/checks.yml)
 [![Publish explorer](https://github.com/troyanoff97/riverscope-engine/actions/workflows/pages.yml/badge.svg)](https://github.com/troyanoff97/riverscope-engine/actions/workflows/pages.yml)
 
-[**Открыть на русском**](https://troyanoff97.github.io/riverscope-engine/) · [**Explore in English**](https://troyanoff97.github.io/riverscope-engine/?lang=en) · [Go collector](https://github.com/troyanoff97/riverscope-collector) · [Import results](https://troyanoff97.github.io/riverscope-engine/#pipeline) · [Run locally](#run-locally)
+[**Спросить Qwen на сайте**](https://troyanoff97.github.io/riverscope-engine/#live/kick) · [**Explore in English**](https://troyanoff97.github.io/riverscope-engine/?lang=en) · [Go collector](https://github.com/troyanoff97/riverscope-collector) · [Import results](https://troyanoff97.github.io/riverscope-engine/#pipeline) · [Run locally](#run-locally)
 
 How did Brian Rast win the final hand of the 2023 Poker Players Championship? RiverScope reconstructs the 26 steps of [hand 85](https://troyanoff97.github.io/riverscope-engine/#poker/85), shows the pot at each decision and checks the final stacks against the source. The same search box finds a CS2 clutch or a monthly gaming report.
 
 [![RiverScope showing a fourth-street raise, the 2.3 million chip pot and a synchronized action log](web/assets/replay.png)](https://troyanoff97.github.io/riverscope-engine/#poker/85)
+
+**[Try the hosted RAG](https://troyanoff97.github.io/riverscope-engine/#live/kick)** · [Index status](https://riverscope-collector.onrender.com/v1/index) · [Refresh history](https://github.com/troyanoff97/riverscope-collector/actions/workflows/refresh.yml)
+
+Pick **Кто сейчас в эфире?** for Kick or **Покажи последние видео** for YouTube. Compare the immediate browser matches with the server's cited answer. Press `/` and choose a suggested question to try the 200 published archive records. The full research corpus runs locally. No account, browser model download or API key is required for the demo.
 
 ## A one-minute tour
 
@@ -16,12 +20,12 @@ How did Brian Rast win the final hand of the 2023 Poker Players Championship? Ri
 | [Poker](https://troyanoff97.github.io/riverscope-engine/#poker/85) | Click the last action, then step back to the raise. Unknown cards stay hidden. | [Desktop](web/assets/replay.png) · [Mobile](docs/replay-mobile.png) |
 | [Esports](https://troyanoff97.github.io/riverscope-engine/#cs2) | Follow the surviving side through a 1v3. A round can end on the bomb timer. | [Desktop](docs/cs2.png) · [Mobile](docs/cs2-mobile.png) |
 | [Casino](https://troyanoff97.github.io/riverscope-engine/#casino/2026-11) | Switch from slots to poker. Check the result in the regulator’s workbook and PDF. | [Desktop](docs/casino.png) · [Mobile](docs/casino-mobile.png) |
-| [Streams](https://troyanoff97.github.io/riverscope-engine/#live) | Ask who is streaming CS2 in Russian, then follow the cited channel. Run Qwen locally to select evidence offline. | [Reproduce the RAG pipeline](docs/stream-rag.md) |
+| [Streams](https://troyanoff97.github.io/riverscope-engine/#live) | Ask who is streaming CS2 in Russian, then follow the cited channel. Qwen runs on the server. The local edition can also answer offline. | [Reproduce the RAG pipeline](docs/stream-rag.md) |
 | [Pipeline](https://troyanoff97.github.io/riverscope-engine/#pipeline) | Replay an interrupted transfer, an HTTP 429 and a successful range request. | [Recorded run](https://github.com/troyanoff97/riverscope-collector/blob/main/reports/loopback.json) |
 
 The explorer opens in Russian. Switch languages in the header to keep the same hand, round, month or streaming provider in view. The [source status panel](https://troyanoff97.github.io/riverscope-engine/#pipeline) reads the collector’s [runtime status](https://riverscope-collector.onrender.com/v1/status) independently of the recorded imports. It shows the last successful refresh, error category and next permitted retry when available. Restarting the collector clears this history.
 
-Press `/` to search. Try `Rast`, `Mirage 1v3` or `2024-12`. GitHub Pages serves a compact selection of real records with browser-side search. [Streams](https://troyanoff97.github.io/riverscope-engine/#live) uses the Go service on Render, which may need a minute to wake up. The default view lists [live CS2 streams on Kick](https://troyanoff97.github.io/riverscope-engine/#live/kick). Choose Poker in the topic menu to switch. The UI hides streams marked 18+ until the viewer confirms their age. [YouTube](https://troyanoff97.github.io/riverscope-engine/#live/youtube) lists recent PokerStars and ESL Counter-Strike uploads via channel feeds. Kick listings and broader YouTube search require [server credentials](https://github.com/troyanoff97/riverscope-collector#live-discovery). Search the selected feed by channel, title, language or available description. [Local stream RAG](docs/stream-rag.md) indexes temporary metadata and separately imported, authorized captions. Videos stay on their platforms.
+Press `/` to search. Try `Rast`, `Mirage 1v3` or `2024-12`. GitHub Pages serves a compact selection of real records with browser-side search. [Streams](https://troyanoff97.github.io/riverscope-engine/#live) uses the Go service on Render, which may need a minute to wake up. The default view lists [live CS2 streams on Kick](https://troyanoff97.github.io/riverscope-engine/#live/kick). Choose Poker in the topic menu to switch. The UI hides streams marked 18+ until the viewer confirms their age. [YouTube](https://troyanoff97.github.io/riverscope-engine/#live/youtube) lists recent PokerStars and ESL Counter-Strike uploads via channel feeds. Kick listings and broader YouTube search require [server credentials](https://github.com/troyanoff97/riverscope-collector#live-discovery). Search the selected feed by channel, title, language or available description. [Hosted and local RAG](docs/stream-rag.md) index temporary metadata. The local edition also supports authorized captions. Videos stay on their platforms.
 
 ## What the import found
 
@@ -53,6 +57,10 @@ flowchart LR
     A -->|Per-feed snapshots| I[(Temporary FTS5)]
     I --> F
     J[Local VTT and SRT] --> F
+    K[Scheduled Actions] -->|Refresh| A
+    E -->|Ask via Go| L[Hosted Python + Qwen]
+    I --> L
+    L -->|Checked citations| E
 ```
 
 The collector can resume a validated partial transfer. Python commits each poker batch and its next ZIP member together in DuckDB. PostgreSQL independently tracks file versions and export counts. In a replay of the [ledger import](docs/ledger.md), all **31 files** retained one version each, totaling **3,355,803,564 bytes**. This includes the small PHH v1 fixture. Hand counts use v2 alone. Failed validation leaves the last published JSON intact.

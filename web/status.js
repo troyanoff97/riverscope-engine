@@ -1,7 +1,7 @@
 import { $, esc, ico } from './base.js';
 import { t } from './i18n.js';
 import { origin, platforms, timestamp } from './streams.js';
-import { localEngine } from './evidence.js';
+import { hostedEngine, localEngine } from './evidence.js';
 
 const states = {
   idle: t('Запросов ещё не было', 'No requests yet'),
@@ -38,15 +38,31 @@ function cards(data, fallback) {
     .join('');
 }
 
+function indexStatus({ feeds, model, ready, last_cycle }) {
+  // Casino feeds are indexed only on demand, outside the background cycle.
+  const scheduled = feeds.filter((f) => f.topic !== 'casino');
+  const oldest = Math.min(...scheduled.map((f) => Date.parse(f.fetched_at)));
+  const minutes = Math.max(1, Math.ceil((Date.now() - oldest) / 60000));
+  const age = Number.isFinite(oldest)
+    ? t(`Данные не старше ${minutes} мин`, `Data up to ${minutes} min old`)
+    : t('Нет фоновых данных', 'No background data');
+  return `<strong>${ico('layers', 16)} RAG · ${esc(model)}</strong>
+    <span class="${ready ? 'ready' : ''}">${ready ? t('Модель готова', 'Model ready') : t('Модель недоступна', 'Model unavailable')}</span>
+    <span>${t('Лент в фоне', 'Background feeds')} · ${scheduled.length}</span><span>${age}</span>
+    <span>${t('Последний успешный цикл', 'Last successful cycle')} · ${last_cycle ? timestamp(last_cycle) : '—'}</span>`;
+}
+
 export function sourceHealth() {
   const section = document.createElement('section');
   section.className = 'panel source-health';
   section.setAttribute('aria-labelledby', 'health-title');
   section.innerHTML = `<div class="box-title"><h2 id="health-title">${t('Состояние источников', 'Source status')}</h2>
     <button class="primary" id="refresh-status">${ico('restart', 14)} ${t('Обновить', 'Refresh')}</button></div>
-    <div class="health-grid" role="status"></div>`;
+    <div class="health-grid" role="status"></div>
+    ${hostedEngine ? '<div class="index-health" role="status"></div>' : ''}`;
   $('main .head').after(section);
   const grid = $('.health-grid', section);
+  const index = $('.index-health', section);
   const button = $('button', section);
   const controller = new AbortController();
   const label = $('#health-title', section);
@@ -61,15 +77,28 @@ export function sourceHealth() {
     section.append(purge);
   }
 
+  async function refreshIndex(signal) {
+    index.textContent = t('Проверяем индекс RAG…', 'Checking RAG index…');
+    try {
+      const response = await fetch(origin + '/v1/index', { signal, redirect: 'error', cache: 'no-store' });
+      if (!response.ok) throw Error();
+      index.innerHTML = indexStatus(await response.json());
+    } catch {
+      index.textContent = t('Статус индекса RAG недоступен', 'RAG index status unavailable');
+    }
+  }
+
   async function refresh(clear = false) {
     button.disabled = true;
     if (purge) purge.disabled = true;
     grid.innerHTML = cards(null, t('Проверяем…', 'Checking…'));
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(70000)]);
+    const pendingIndex = index && refreshIndex(signal);
     let data;
     try {
       const response = await fetch(localEngine ? 'api/streams' : origin + '/v1/status', {
         method: clear && localEngine ? 'DELETE' : 'GET',
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(70000)]),
+        signal,
         redirect: 'error',
         cache: 'no-store',
       });
@@ -92,10 +121,11 @@ export function sourceHealth() {
       grid.innerHTML = cards(data, t('Статус недоступен', 'Status unavailable'));
     }
     if (purge) purge.disabled = false;
+    await pendingIndex;
     button.disabled = false;
   }
   // A local copy must never contact the hosted collector automatically.
-  if (location.hostname === 'troyanoff97.github.io' || new URL(origin).hostname === location.hostname) {
+  if (hostedEngine || new URL(origin).hostname === location.hostname) {
     button.onclick = () => refresh();
     refresh();
   } else {

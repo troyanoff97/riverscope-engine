@@ -1,6 +1,6 @@
 import { $, main, esc, safe, title, link, ico } from './base.js';
 import { locale, t } from './i18n.js';
-import { evidenceBox, localEngine } from './evidence.js';
+import { evidenceBox, hostedEngine, localEngine } from './evidence.js';
 
 export const origin = localEngine
   ? 'http://' + location.hostname + ':8080'
@@ -45,8 +45,8 @@ export function streams(_data, id) {
     title(
       t('Трансляции и видео', 'Streams & videos'),
       t(
-        'Выберите тему и найдите эфир или публикацию по данным площадки.',
-        'Choose a topic and find a stream or upload using platform metadata.',
+        'Выберите тему и задайте вопрос по эфирам Kick или видео YouTube.',
+        'Choose a topic and ask about Kick streams or YouTube videos.',
       ),
       `<label class="select"><select id="topic" aria-label="${t('Тема', 'Topic')}">${Object.entries(
         topics,
@@ -93,9 +93,13 @@ export function streams(_data, id) {
     }
     const section = `<div class="section-head"><h2>${name} · ${topics[topic]}</h2></div>`;
     pane.innerHTML =
-      section +
+      section + '<div id="question-box"></div>' +
       `<div id="entries"><p role="status" class="empty panel">${t('Запрашиваем данные у сборщика. После перерыва ответ может занять до минуты.', 'Contacting the collector… The first request after inactivity can take a minute.')}</p></div>`;
     const entries = $('#entries');
+    const host = $('#question-box');
+    // Let visitors ask while the collector wakes up. Keep the form when the feed arrives.
+    const snapshot = { source: provider };
+    if (hostedEngine) evidenceBox(host, snapshot, topic, age, current.signal, origin);
     const error = (code) => {
       const messages = {
         not_configured: t(
@@ -119,10 +123,9 @@ export function streams(_data, id) {
       const url = category[provider][topic];
       entries.innerHTML = `<div class="panel empty" role="status">${esc(message)} ${url ? link(url, t('Открыть ', 'Open ') + name) : ''}<p><button class="primary" id="retry">${t('Повторить', 'Retry')}</button></p></div>`;
       $('#retry').onclick = list;
+      if (code === 'stale') host.replaceChildren();
       if (localEngine && code !== 'stale') {
-        const host = document.createElement('div');
-        entries.append(host);
-        evidenceBox(host, { source: provider }, topic, age, current.signal);
+        evidenceBox(host, snapshot, topic, age, current.signal, origin);
       }
     };
     function paint(f) {
@@ -139,8 +142,11 @@ export function streams(_data, id) {
         f.mode === 'atom' ? t('Лента канала', 'Channel feed') : t('API платформы', 'Provider API');
       const cards = items.length ? `<div class="tiles">${items.map((x) => tile(x, f.offline)).join('')}</div>` : '';
       const label = f.offline ? t('Нет связи · сохранённая выборка', 'Offline · saved snapshot') : mode;
-      entries.innerHTML = `<p class="note" role="status">${label} · ${timestamp(f.fetched_at)}</p><div id="question-box"></div>${cards}`;
-      if (items.length || localEngine) evidenceBox($('#question-box'), f, topic, age, current.signal);
+      entries.innerHTML = `<p class="note" role="status">${label} · ${timestamp(f.fetched_at)}</p>${cards}`;
+      snapshot.items = items;
+      snapshot.fetched_at = f.fetched_at;
+      host.dispatchEvent(new Event('feedready'));
+      if (!hostedEngine && (items.length || localEngine)) evidenceBox(host, snapshot, topic, age, current.signal, origin);
       if (hidden) {
         askAge(
           entries,
