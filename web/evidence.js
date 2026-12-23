@@ -69,7 +69,9 @@ function results(data, question) {
       dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC',
     }) + ' UTC';
   }
-  return `<p class="feed-summary">${esc(data.summary || `${headline} — ${channels}`)}</p>
+  const snapshot = `${headline} — ${channels}`;
+  const live = data.summary && docs.every((doc) => doc.live);
+  return `<p class="feed-summary"${live ? ` data-snapshot="${esc(snapshot)}"` : ''}>${esc(data.summary || snapshot)}</p>
     <p class="note">${label}</p><ol>${docs.map((doc, i) =>
     `<li><span class="ref-number">[${i + 1}]</span><div><b>${esc(doc.text)}</b>
      <small>${link(doc.source, attribution(doc))}</small></div></li>`,
@@ -78,9 +80,6 @@ function results(data, question) {
 
 export function evidenceBox(host, feed, topic, mature, signal, origin) {
   const provider = feed.source;
-  const prompts = provider === 'kick'
-    ? [liveQuestion, t('Кто стримит на русском?', 'Who is streaming in Russian?')]
-    : [t('Покажи последние видео', 'What are the latest videos?'), topicQuestions[topic]];
   const hint = provider === 'kick'
     ? t('Канал, язык, тема', 'Channel, language, topic')
     : t('Канал или тема видео', 'Channel or video topic');
@@ -98,7 +97,7 @@ export function evidenceBox(host, feed, topic, mature, signal, origin) {
     )}</p>` : ''}
     <div class="ask-row"><input id="feed-question" type="search" autocomplete="off" minlength="2" maxlength="180" required placeholder="${hint}">
       <button type="submit" class="primary">${ico('search', 16)}${hostedEngine || localEngine ? t('Спросить', 'Ask') : t('Найти', 'Search')}</button></div>
-    <div class="ask-examples">${prompts.map((q) => `<button type="button">${esc(q)}</button>`).join('')}</div>
+    <div class="ask-examples"></div>
     <div class="feed-reply" role="status"></div>
   </form>`;
   const form = $('form', host), input = $('input', form), reply = $('.feed-reply', form);
@@ -111,20 +110,30 @@ export function evidenceBox(host, feed, topic, mature, signal, origin) {
     input.setCustomValidity('');
   }
   const examples = $('.ask-examples', form);
-  function updateExamples() {
-    const second = examples.lastElementChild;
-    if (topic === 'casino' && !searchFeed(feed, topic, 'iGaming', { mature, limit: 1 }).length) {
-      second.textContent = t('Какие видео о казино?', 'Which videos are about casinos?');
+  function updateExamples(expired = false) {
+    const prompts = [];
+    const live = !expired && !feed.offline && (!feed.items || feed.items.some((x) => x.live));
+    if (provider === 'kick') {
+      if (live) prompts.push(liveQuestion, t('Кто стримит на русском?', 'Who is streaming in Russian?'));
+    } else {
+      const verified = live && feed.mode === 'search';
+      if (!feed.items || feed.items.some((x) => !x.live)) {
+        if (feed.items) prompts.push(t('Покажи последние видео', 'What are the latest videos?'));
+        if (topic === 'casino' && feed.items && !searchFeed(feed, topic, 'iGaming', { mature, limit: 1 }).length) {
+          prompts.push(t('Какие видео о казино?', 'Show casino videos'));
+        } else if (!verified || topic === 'casino') prompts.push(topicQuestions[topic]);
+      }
+      if (verified) prompts.push(liveQuestion);
     }
-    if (feed.mode === 'search' && !feed.offline && feed.items.some((x) => x.live)) {
-      if (topic === 'casino') examples.append(second.cloneNode());
-      examples.lastElementChild.textContent = liveQuestion;
-    }
+    examples.innerHTML = prompts.map((q) => `<button type="button">${esc(q)}</button>`).join('');
   }
-  if (provider === 'youtube') {
-    if (feed.items) updateExamples();
-    else host.addEventListener('feedready', updateExamples, { once: true, signal });
-  }
+  updateExamples();
+  if (!feed.items) host.addEventListener('feedready', () => updateExamples(), { once: true, signal });
+  host.addEventListener('liveexpired', () => {
+    updateExamples(true);
+    const summary = $('[data-snapshot]', reply);
+    if (summary) summary.textContent = summary.dataset.snapshot;
+  }, { once: true, signal });
   examples.onclick = (event) => {
     if (!event.target.matches('button')) return;
     cancel();

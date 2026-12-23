@@ -38,7 +38,7 @@ export function timestamp(value) {
 function tile(x, offline) {
   return `<a class="tile panel" rel="noopener noreferrer" target="_blank" href="${safe(x.url)}">
  ${x.thumbnail && !offline ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" width="320" height="180" src="${safe(x.thumbnail)}">` : ''}
- <small>${x.live && !offline ? t('В ЭФИРЕ · ', 'LIVE · ') : ''}${x.mature ? '18+ · ' : ''}${esc(x.channel)}${x.language ? ' · ' + esc(x.language.toUpperCase()) : ''} ↗</small><b>${esc(x.title)}</b></a>`;
+ <small>${x.live && !offline ? `<span class="live-mark">${t('В ЭФИРЕ · ', 'LIVE · ')}</span>` : ''}${x.mature ? '18+ · ' : ''}${esc(x.channel)}${x.language ? ' · ' + esc(x.language.toUpperCase()) : ''} ↗</small><b>${esc(x.title)}</b></a>`;
 }
 
 function feedStatus(feed, items) {
@@ -51,7 +51,7 @@ function feedStatus(feed, items) {
   return `<div class="feed-status">
     <span>${esc(mode)}</span>
     ${atom && !reason ? `<span>${t('Статус эфиров не проверяется', 'Live status unavailable')}</span>` : ''}
-    ${atom ? '' : `<strong>${t('Эфиры', 'Live streams')} · ${live}</strong>`}
+    ${atom ? '' : `<strong class="live-mark">${t('Эфиры', 'Live streams')} · ${live}</strong>`}
     ${youtube ? `<strong>${t('Видео', 'Videos')} · ${items.length - live}</strong>` : ''}
     <span>${feed.offline ? t('Сохранённая выборка', 'Saved snapshot') : t('Сбор', 'Collected')} · ${timestamp(feed.fetched_at)}</span>
     ${reason ? `<span class="feed-fallback">${reason} ${t('Пока доступны только видео канала.', 'Only channel uploads are available for now.')}</span>` : ''}
@@ -95,7 +95,10 @@ export function streams(_data, id, selectedTopic) {
     };
     container.append(prompt);
   }
-  async function list() {
+  function refresh() {
+    list($('#feed-question')?.value);
+  }
+  async function list(draft = '') {
     current?.abort();
     clearTimeout(expiry);
     const seq = ++version;
@@ -133,7 +136,11 @@ export function streams(_data, id, selectedTopic) {
     };
     // Let visitors ask while the collector wakes up. Keep the form when the feed arrives.
     const snapshot = { source: provider };
-    if (hostedEngine) evidenceBox(host, snapshot, topic, age, current.signal, origin);
+    function showQuestion() {
+      evidenceBox(host, snapshot, topic, age, current.signal, origin);
+      $('#feed-question', host).value = draft;
+    }
+    if (hostedEngine) showQuestion();
     const error = (code) => {
       const messages = {
         not_configured: t(
@@ -159,14 +166,12 @@ export function streams(_data, id, selectedTopic) {
       info.replaceChildren();
       entries.innerHTML = `<div class="panel empty" role="status">${esc(message)} ${url ? link(url, t('Открыть ', 'Open ') + name) : ''}
         ${unavailable ? '' : `<p><button class="primary" id="retry">${t('Повторить', 'Retry')}</button></p>`}</div>`;
-      if (!unavailable) $('#retry').onclick = list;
+      if (!unavailable) $('#retry').onclick = refresh;
       if (code === 'stale' || (hostedEngine && unavailable)) {
         current.abort();
         host.replaceChildren();
       }
-      if (localEngine && code !== 'stale') {
-        evidenceBox(host, snapshot, topic, age, current.signal, origin);
-      }
+      if (localEngine && code !== 'stale') showQuestion();
     };
     function paint(f) {
       const fetched = Date.parse(f.fetched_at);
@@ -183,7 +188,24 @@ export function streams(_data, id, selectedTopic) {
       snapshot.offline = f.offline;
       snapshot.fetched_at = f.fetched_at;
       host.dispatchEvent(new Event('feedready'));
-      if (!hostedEngine && (items.length || localEngine)) evidenceBox(host, snapshot, topic, age, current.signal, origin);
+      if (!hostedEngine && (items.length || localEngine)) showQuestion();
+      if (items.some((item) => item.live)) {
+        // Live status expires before the metadata. Keep the existing form and thumbnails.
+        const expireLive = () => {
+          pane.querySelectorAll('.live-mark').forEach((mark) => mark.remove());
+          $('.feed-status', info).insertAdjacentHTML('beforeend',
+            `<span class="feed-fallback">${t('Статус эфиров устарел.', 'Live status has expired.')}</span>
+             <button class="primary">${ico('restart', 14)} ${t('Обновить ленту', 'Refresh feed')}</button>`);
+          $('button', info).onclick = refresh;
+          host.dispatchEvent(new Event('liveexpired'));
+        };
+        const delay = fetched + 360000 - Date.now();
+        if (delay <= 0) expireLive();
+        else {
+          const timer = setTimeout(expireLive, delay);
+          current.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+        }
+      }
       if (!items.length && hostedEngine) {
         current.abort();
         host.replaceChildren();
@@ -226,7 +248,7 @@ export function streams(_data, id, selectedTopic) {
     $('#lang').hash = location.hash;
   }
   if ((id && id !== provider) || (selectedTopic && selectedTopic !== topic)) updateHash();
-  $('#refresh-feed').onclick = list;
+  $('#refresh-feed').onclick = refresh;
   document.querySelectorAll('.providers [data-id]').forEach(
     (b) =>
       (b.onclick = () => {

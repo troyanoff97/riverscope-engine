@@ -55,10 +55,11 @@ def update(pair, max_age, *, background=False):
 def cycle(force=False):
     global last_cycle
     with cycle_lock:
-        # Coalesce startup, scheduler and concurrent interactive requests.
+        # The hourly job may have discovered broadcasts after a cold-start
+        # channel sync. Re-read Go's coalesced snapshot on explicit refresh.
         with ThreadPoolExecutor(max_workers=4) as pool:
             tasks = [
-                pool.submit(update, pair, 30 if force else PERIODS[pair[0]], background=True)
+                pool.submit(update, pair, 0 if force else PERIODS[pair[0]], background=True)
                 for pair in PAIRS
             ]
             ok = [job.result() for job in tasks]

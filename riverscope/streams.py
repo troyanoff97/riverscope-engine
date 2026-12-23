@@ -342,7 +342,12 @@ def search(data, question, limit, *, provider=None, topic=None, mature=False):
             if (provider and provider != p) or (topic and topic != t):
                 continue
             if snapshot := current(p, t):
-                for doc in snapshot.documents(terms, language, mature, live, uploads):
+                results = snapshot.documents(terms, language, mature, live, uploads)
+                # Sort at most 24 hits before taking the top three. A new broadcast
+                # mentioning the term must not push an exact chapter out of the answer.
+                if terms and p == "youtube" and not live:
+                    results = sorted(results, key=lambda d: d["kind"] != "chapter")
+                for doc in results:
                     if doc["source"] not in seen:
                         docs.append(doc)
                         seen.add(doc["source"])

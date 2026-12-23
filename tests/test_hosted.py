@@ -126,3 +126,16 @@ def test_outage_never_claims_an_old_broadcast_is_live(monkeypatch):
         lambda *_args, **_kwargs: [{"live": True, "fetched_at": "2025-01-01T00:00:00Z"}],
     )
     assert hosted.retrieve(hosted.Question(question="Кто сейчас в эфире?", domain="streams")) == []
+
+
+def test_explicit_refresh_includes_live_discovery_after_cold_start(monkeypatch):
+    calls = []
+
+    def update(pair, age, *, background):
+        calls.append((pair, age, background))
+        return True
+
+    monkeypatch.setattr(hosted, "update", update)
+    monkeypatch.setattr(hosted, "last_cycle", None)
+    assert not hosted.cycle(force=True)
+    assert set(calls) == {(pair, 0, True) for pair in hosted.PAIRS}

@@ -270,3 +270,24 @@ def test_timestamped_chapters_preserve_source_and_filter_live(tmp_path):
     assert [r["channel"] for r in ask("Покажи последние видео")] == ["Inside"]
     assert not streams.search(tmp_path, "iGaming", 3)
     assert streams.status()[0]["live"] == 1
+
+
+def test_youtube_chapter_survives_competing_live_titles(tmp_path):
+    videos = [
+        streams.Item(channel=f"Live {i}", title="iGaming", live=True, url=WATCH[:-1] + str(i))
+        for i in range(5)
+    ]
+    video = streams.Item(
+        channel="Publisher", title="Review", live=False, url=WATCH, description="06:50 iGaming coverage"
+    )
+    snap = feed(*videos, video, source="youtube").model_copy(update={"mode": "search"})
+    casino = streams.Selection(provider="youtube", topic="casino")
+    streams.install(casino, snap)
+
+    def find(q):
+        return streams.search(tmp_path, q, 3, provider="youtube", topic="casino", mature=True)
+
+    assert find("Что про iGaming?")[0]["source"] == WATCH + "&t=410s"
+    matches = find("Кто сейчас в эфире?")
+    assert len(matches) == 3 and all(d["live"] for d in matches)
+    assert not streams.search(tmp_path, "Кто сейчас в эфире?", 3, provider="youtube", topic="casino")
