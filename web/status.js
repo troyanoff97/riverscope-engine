@@ -1,4 +1,4 @@
-import { $, esc, ico } from './base.js';
+import { $, esc, ico, link } from './base.js';
 import { t } from './i18n.js';
 import { origin, platforms, timestamp } from './streams.js';
 import { hostedEngine, localEngine } from './evidence.js';
@@ -41,6 +41,7 @@ function cards(data, fallback) {
 function indexStatus({ feeds, model, ready, last_cycle }) {
   // Casino feeds are indexed only on demand, outside the background cycle.
   const scheduled = feeds.filter((f) => f.topic !== 'casino');
+  const counts = scheduled.reduce((sum, feed) => sum + feed.items, 0);
   const oldest = Math.min(...scheduled.map((f) => Date.parse(f.fetched_at)));
   const minutes = Math.max(1, Math.ceil((Date.now() - oldest) / 60000));
   const age = Number.isFinite(oldest)
@@ -48,8 +49,10 @@ function indexStatus({ feeds, model, ready, last_cycle }) {
     : t('Нет фоновых данных', 'No background data');
   return `<strong>${ico('layers', 16)} RAG · ${esc(model)}</strong>
     <span class="${ready ? 'ready' : ''}">${ready ? t('Модель готова', 'Model ready') : t('Модель недоступна', 'Model unavailable')}</span>
-    <span>${t('Лент в фоне', 'Background feeds')} · ${scheduled.length}</span><span>${age}</span>
-    <span>${t('Последний успешный цикл', 'Last successful cycle')} · ${last_cycle ? timestamp(last_cycle) : '—'}</span>`;
+    <span>${t('Лент в фоне', 'Background feeds')} · ${scheduled.length}</span><span>${t('Записей в индексе', 'Indexed entries')} · ${counts}</span><span>${age}</span>
+    <span>${t('Последний успешный цикл', 'Last successful cycle')} · ${last_cycle ? timestamp(last_cycle) : '—'}</span>
+    ${link(origin + '/v1/index', t('Данные по лентам', 'Feed details'))}
+    ${link('https://github.com/troyanoff97/riverscope-collector/actions/workflows/refresh.yml', t('История запусков', 'Run history'))}`;
 }
 
 export function sourceHealth() {

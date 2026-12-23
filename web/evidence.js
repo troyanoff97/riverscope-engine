@@ -55,7 +55,7 @@ function results(data, question) {
     : docs[0].provider === 'kick' ? t('В выборке Kick', 'In the Kick snapshot')
     : t('Видео на YouTube', 'YouTube uploads');
   let label = t('Поиск в браузере', 'Browser search');
-  if (mode === 'hosted model · extractive') {
+  if (mode === 'hosted model · extractive' || mode === 'hosted model · cited') {
     const name = esc(model || t('Серверная модель', 'Hosted model'));
     label = `<strong>${name}</strong> · ${t('Модель выбрала цитаты', 'Model-selected passages')}`;
     if (Number.isFinite(ms)) label += ' · ' + ms.toLocaleString(locale) + t(' мс', ' ms');
@@ -70,7 +70,7 @@ function results(data, question) {
       dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC',
     }) + ' UTC';
   }
-  return `<p class="feed-summary">${headline} — ${esc(channels)}</p>
+  return `<p class="feed-summary">${esc(data.summary || `${headline} — ${channels}`)}</p>
     <p class="note">${label}</p><ol>${docs.map((doc, i) =>
     `<li><span class="ref-number">[${i + 1}]</span><div><b>${esc(doc.text)}</b>
      <small>${link(doc.source, attribution(doc))}</small></div></li>`,

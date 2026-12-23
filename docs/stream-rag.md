@@ -73,7 +73,7 @@ The engine's `RIVERSCOPE_COLLECTOR` setting is `local` by default (loopback port
 
 The collector samples up to 24 streams per selection. Queries filter the source, topic, age restrictions, language and live status before presenting results. FTS5 uses prefix terms and BM25 within each feed. Channel matches have the highest weight. A model answer stays within one provider. Metadata cannot establish what a speaker said. Requests for spoken content require the caption index.
 
-Remote text is untrusted. The model returns only evidence indices under a JSON schema. Python checks every index, then retrieves the exact passages and constructs source references. Invalid model output or a stopped model produces `retrieved record`. No matches produce `no evidence`. A successful public inference reports `hosted model · extractive`. This is extractive RAG. Model output cannot create URLs, amounts or dialogue.
+Remote text is untrusted. For hosted feeds, Qwen generates a short sentence with citations in Russian or English. A grammar limits phrasing and permits only references to retrieved documents. Python independently checks the generated text, resolves the channel names from the feed, renumbers citations and attaches the original excerpts. Archive and local inference instead use a JSON schema for evidence indices. Invalid model output or a stopped model produces `retrieved record`. No matches produce `no evidence`. Successful public inference reports `hosted model · cited` on feeds or `hosted model · extractive` on the archive. Model output cannot create URLs, amounts or dialogue.
 
 ## Disconnect and verify
 

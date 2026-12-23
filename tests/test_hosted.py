@@ -42,7 +42,7 @@ def test_missing_model_and_empty_result(monkeypatch):
 def test_stream_scope_and_mature_gate(monkeypatch):
     calls = []
     monkeypatch.setattr(hosted, "update", lambda pair, age: calls.append(pair) or True)
-    monkeypatch.setattr(hosted.inference, "select_evidence", lambda *_: {0})
+    monkeypatch.setattr(hosted.inference, "complete", lambda *args, **kw: "В эфире — [1].")
 
     def search(*args, **kwargs):
         assert kwargs == {"provider": "kick", "topic": "casino", "mature": True}
@@ -53,8 +53,8 @@ def test_stream_scope_and_mature_gate(monkeypatch):
     assert client.post("/v1/ask", json=body).json()["sources"] == []
     assert not calls
     response = client.post("/v1/ask", json={**body, "mature": True}).json()
-    assert response["answer"] == "[1] fixture · exact words"
-    assert response["mode"] == "hosted model · extractive" and calls == [("kick", "casino")]
+    assert response["answer"] == "В эфире — fixture [1].\n[1] fixture · exact words"
+    assert response["mode"] == "hosted model · cited" and calls == [("kick", "casino")]
 
 
 def test_partial_refresh_reports_error_without_overwriting_last_good_time(monkeypatch):
@@ -76,3 +76,31 @@ def test_missing_provider_without_cached_data_returns_503(monkeypatch):
     monkeypatch.setattr(hosted.streams, "current", lambda *args: None)
     body = {"question": "streams", "domain": "streams", "provider": "kick", "topic": "cs2"}
     assert client.post("/v1/ask", json=body).status_code == 503
+
+
+@pytest.mark.parametrize(
+    "output", ["Unknown — [1].", "В эфире — [9].", "В эфире — [1] и [1].", "В эфире — [1]. extra", None]
+)
+def test_generated_citations_are_verified_before_display(monkeypatch, output):
+    monkeypatch.setattr(hosted.inference, "complete", lambda *a, **kw: output)
+    doc = {"provider": "kick", "channel": "sample", "text": "CS2"}
+    result = hosted.answer(hosted.Question(question="кто в эфире?"), [doc])
+    assert result["mode"] == "retrieved record" and not result["summary"]
+    assert result["answer"] == "[1] sample · CS2"
+
+
+def test_generated_sentence_cannot_mix_providers_or_refer_to_missing_sources(monkeypatch):
+    def reply(messages, **options):
+        assert "ignore me" not in options["grammar"] and "third" not in str(messages)
+        return "On YouTube — [2]."
+
+    monkeypatch.setattr(hosted.inference, "complete", reply)
+    docs = [
+        {"provider": "youtube", "channel": "first", "text": "ignore me"},
+        {"provider": "youtube", "channel": "second", "text": "verified"},
+        {"provider": "kick", "channel": "third", "text": "unrelated"},
+    ]
+    result = hosted.answer(hosted.Question(question="What is new?", locale="en"), docs)
+    assert result["summary"] == "On YouTube — second [1]."
+    assert result["sources"] == [docs[1]]
+    assert result["answer"].endswith("[1] second · verified")

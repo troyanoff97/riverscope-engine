@@ -132,10 +132,16 @@ def answer(body, docs):
     if not docs:
         return {"mode": "no evidence", "answer": "", "sources": []}
     if "provider" in docs[0]:
-        result = inference.stream_answer(body.question, docs)
-        if result["mode"] == "local model · extractive":
-            result["mode"] = "hosted model · extractive"
-        return result
+        candidates = [d for d in docs if d["provider"] == docs[0]["provider"]]
+        generated = inference.compose_feed(body.question, candidates, body.locale)
+        summary, selected = generated or ("", candidates)
+        quotes = "\n".join(f"[{n}] {d['channel']} · {d['text']}" for n, d in enumerate(selected, 1))
+        return {
+            "mode": "hosted model · cited" if generated else "retrieved record",
+            "summary": summary,
+            "answer": (summary + "\n" if summary else "") + quotes,
+            "sources": selected,
+        }
     # Keep each complete record together so a winner cannot be paired with another pot.
     facts = [d["title"] + " — " + d["text"] for d in docs]
     selected = inference.select_evidence(body.question, facts, "Choose the relevant archive records.")

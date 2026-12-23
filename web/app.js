@@ -265,7 +265,7 @@ async function askHosted() {
     if (!r.ok) throw Error();
     const data = await r.json();
     if (signal.aborted) return;
-    const generated = data.mode === 'hosted model · extractive';
+    const generated = ['hosted model · extractive', 'hosted model · cited'].includes(data.mode);
     const label = generated
       ? esc(data.model) + ' · ' + t('Модель выбрала записи', 'Model-selected records')
       : t('Поиск по индексу без модели', 'Index results without model selection');
