@@ -4,17 +4,13 @@ import { locale, t } from './i18n.js';
 export const origin = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   ? 'http://' + location.hostname + ':8080'
   : 'https://riverscope-collector.onrender.com';
-export const platforms = { youtube: 'YouTube', twitch: 'Twitch', kick: 'Kick' };
+export const platforms = { kick: 'Kick', youtube: 'YouTube' };
 const topics = {
   poker: t('Покер', 'Poker'),
   cs2: 'Counter-Strike 2',
   casino: t('Казино · 18+', 'Casino · 18+'),
 };
 const category = {
-  twitch: {
-    poker: 'https://www.twitch.tv/directory/category/poker',
-    cs2: 'https://www.twitch.tv/directory/category/counter-strike',
-  },
   kick: { poker: 'https://kick.com/category/poker', cs2: 'https://kick.com/category/counter-strike-2' },
   youtube: {
     poker: 'https://www.youtube.com/channel/UCGWkDcYbDKP9r--ym28YwAQ',
@@ -40,8 +36,7 @@ function tile(x) {
 
 export function streams(_data, id) {
   let topic = 'poker',
-    provider = Object.hasOwn(platforms, id) ? id : 'youtube',
-    clips = false,
+    provider = Object.hasOwn(platforms, id) ? id : 'kick',
     age = false,
     version = 0;
   let current;
@@ -81,15 +76,10 @@ export function streams(_data, id) {
       };
       return;
     }
-    const section = `<div class="section-head"><h2>${name} · ${topics[topic]}</h2>${provider === 'twitch' ? `<button class="primary" id="clips">${clips ? t('Прямые эфиры', 'Current streams') : t('Клипы за сутки', 'Clips from the last 24h')}</button>` : ''}</div>`;
+    const section = `<div class="section-head"><h2>${name} · ${topics[topic]}</h2></div>`;
     pane.innerHTML =
       section +
       `<div id="entries"><p class="empty panel">${t('Запрашиваем данные у сборщика. После перерыва ответ может занять до минуты.', 'Contacting the collector… The first request after inactivity can take a minute.')}</p></div>`;
-    if ($('#clips'))
-      $('#clips').onclick = () => {
-        clips = !clips;
-        list();
-      };
     const entries = $('#entries');
     const error = (code) => {
       const messages = {
@@ -120,21 +110,11 @@ export function streams(_data, id) {
       if (!Number.isFinite(fetched) || Date.now() - fetched > 86400000) return error('stale');
       const items = f.items.filter((x) => age || !x.mature);
       const mode =
-        f.mode === 'atom'
-          ? t('Лента канала', 'Channel feed')
-          : f.mode === 'clips'
-            ? t('Клипы за сутки', 'Clips from the last 24h')
-            : t('API платформы', 'Provider API');
+        f.mode === 'atom' ? t('Лента канала', 'Channel feed') : t('API платформы', 'Provider API');
       entries.innerHTML = `<p class="note">${mode} · ${timestamp(f.fetched_at)}</p>
     <div class="tiles">${items.map(tile).join('') || `<p class="note">${t('Для этой темы пока нет доступных видео.', 'No available results for this selection.')}</p>`}</div>`;
     }
-    const source =
-      origin +
-      '/v1/live/' +
-      provider +
-      '?topic=' +
-      topic +
-      (provider === 'twitch' && clips ? '&mode=clips' : '');
+    const source = `${origin}/v1/live/${provider}?topic=${topic}`;
     try {
       const r = await fetch(source, {
         signal: AbortSignal.any([current.signal, AbortSignal.timeout(70000)]),
@@ -147,12 +127,16 @@ export function streams(_data, id) {
       if (seq === version) error(err.name === 'TimeoutError' ? 'timeout' : '');
     }
   }
+  function updateHash() {
+    history.replaceState(null, '', '#live/' + provider);
+    $('#lang').hash = location.hash;
+  }
+  if (id && id !== provider) updateHash();
   document.querySelectorAll('.providers button').forEach(
     (b) =>
       (b.onclick = () => {
         provider = b.dataset.id;
-        history.replaceState(null, '', '#live/' + provider);
-        $('#lang').hash = location.hash;
+        updateHash();
         list();
       }),
   );

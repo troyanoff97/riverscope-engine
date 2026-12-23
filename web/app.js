@@ -139,8 +139,8 @@ function sources() {
     [
       t('Эфиры и видео', 'Live sources'),
       t(
-        'Результаты площадок показаны отдельно. Видео поступают из официальных лент каналов PokerStars и ESL Counter-Strike или через YouTube Data API. Для Twitch и Kick нужен доступ к их API. Сайт не хранит видеозаписи.',
-        'Platform results are shown separately. YouTube entries come from the official PokerStars and ESL Counter-Strike feeds or YouTube Data API. Twitch and Kick listings require configured API access. No video files are hosted here.',
+        'Прямые эфиры поступают через API Kick. Видео YouTube загружаются из официальных лент PokerStars и ESL Counter-Strike или через YouTube Data API. Сайт не хранит видеозаписи.',
+        'Live listings come from the Kick API. YouTube videos come from the official PokerStars and ESL Counter-Strike feeds or the YouTube Data API. RiverScope stores no video files.',
       ),
       'https://www.youtube.com/t/terms',
     ],
@@ -159,10 +159,10 @@ function sources() {
    ru
      ? `<h2>Конфиденциальность</h2>
  <p>На публичном сайте поиск выполняется в браузере. В локальной версии запрос можно отправить на свой сервер и в локальную модель. RiverScope не использует аналитические сервисы и файлы cookie для отслеживания. Хостинг обрабатывает технические данные запросов, в том числе IP-адреса. При просмотре превью в разделе «Эфиры» площадка может получить ваш IP-адрес. Ссылки открываются на сайтах площадок.</p>
- <p>Используя функции YouTube, вы принимаете ${link('https://www.youtube.com/t/terms', 'условия YouTube')}. Подробнее о защите данных читайте в политиках ${link('https://policies.google.com/privacy', 'Google')}, ${link('https://www.twitch.tv/p/en/legal/privacy-notice/', 'Twitch')} и ${link('https://kick.com/privacy-policy', 'Kick')}.</p>
+ <p>Используя функции YouTube, вы принимаете ${link('https://www.youtube.com/t/terms', 'условия YouTube')}. Подробнее о защите данных читайте в политиках ${link('https://policies.google.com/privacy', 'Google')} и ${link('https://kick.com/privacy-policy', 'Kick')}.</p>
  <p>Для исправления или удаления данных ${link('https://github.com/troyanoff97/riverscope-engine/issues', 'создайте обращение на GitHub')}. Не указывайте в нём личные данные.</p>`
      : `<h2>Privacy</h2><p>Search runs in your browser on the public site. The local edition can also send questions to your own search server and local model. RiverScope uses no tracking cookies or analytics. The site host processes technical request data such as IP addresses. Opening Streams may load thumbnails from the original provider and send your IP address to that provider. External links take you to the platform’s own site.</p>
- <p>By using the YouTube features, you agree to the ${link('https://www.youtube.com/t/terms', 'YouTube Terms of Service')}. See the ${link('https://policies.google.com/privacy', 'Google Privacy Policy')}, ${link('https://www.twitch.tv/p/en/legal/privacy-notice/', 'Twitch privacy notice')} and ${link('https://kick.com/privacy-policy', 'Kick privacy policy')}.</p>
+ <p>By using the YouTube features, you agree to the ${link('https://www.youtube.com/t/terms', 'YouTube Terms of Service')}. See the ${link('https://policies.google.com/privacy', 'Google Privacy Policy')} and ${link('https://kick.com/privacy-policy', 'Kick privacy policy')}.</p>
  <p>For corrections or removal requests, ${link('https://github.com/troyanoff97/riverscope-engine/issues', 'open an issue')} without including private information.</p>`
  }</div>`;
 }

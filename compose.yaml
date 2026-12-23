@@ -2,8 +2,6 @@ services:
   collector:
     build: ../riverscope-collector
     environment:
-      - TWITCH_CLIENT_ID
-      - TWITCH_CLIENT_SECRET
       - KICK_CLIENT_ID
       - KICK_CLIENT_SECRET
       - YOUTUBE_API_KEY
