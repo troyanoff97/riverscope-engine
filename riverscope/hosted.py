@@ -13,9 +13,9 @@ from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import inference, preview, streams
+from . import inference, preview, speech, streams
 
 EXPORTS = Path(__file__).resolve().parents[1] / "web" / "data"
 MODEL = "Qwen2.5 0.5B"
@@ -30,11 +30,20 @@ logger = logging.getLogger("uvicorn.error")
 class Question(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     question: str = Field(min_length=2, max_length=180)
-    domain: Literal["all", "streams", "archive"] = "all"
+    domain: Literal["all", "streams", "archive", "speech"] = "all"
+    recording: speech.Recording | None = None
     provider: streams.Provider | None = None
     topic: streams.Topic | None = None
     mature: bool = Field(default=False, strict=True)
     locale: Literal["ru", "en"] = "ru"
+
+    @model_validator(mode="after")
+    def check_scope(self):
+        if (self.domain == "speech") != (self.recording is not None):
+            raise ValueError("Choose a recording for speech questions only")
+        if self.recording and (self.topic or self.provider):
+            raise ValueError("Speech questions target a recording, not a live feed")
+        return self
 
 
 def update(pair, max_age, *, background=False):
@@ -118,6 +127,8 @@ def refresh():
 
 def retrieve(body):
     q = body.question
+    if body.domain == "speech":
+        return speech.search(EXPORTS, body.recording, q, body.mature)
     if body.domain == "archive" or (
         body.domain == "all" and not body.provider and not streams.stream_question(q)
     ):
@@ -144,6 +155,8 @@ def retrieve(body):
 def answer(body, docs):
     if not docs:
         return {"mode": "no evidence", "answer": "", "sources": []}
+    if body.domain == "speech":
+        return speech.answer(body, docs)
     if "provider" in docs[0]:
         candidates = [d for d in docs if d["provider"] == docs[0]["provider"]]
         # Prefer a direct timestamp match over a channel footer with the same keyword.

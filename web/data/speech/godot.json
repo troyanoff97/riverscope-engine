@@ -1,0 +1,647 @@
+{
+  "title": "One Does Not Simply Ship Web Games with Godot (Yet)",
+  "author": "Luca Leonardi",
+  "channel": "GodotFest 2025",
+  "source": "https://www.youtube.com/watch?v=aacG82v4yyI",
+  "original": "https://media.ccc.de/v/godotfest2025-one-does-not-simply-ship-web-games-with-godot-yet",
+  "audio": "https://cdn.media.ccc.de/events/godotfest/2025/mp3/godotfest-25-80-eng-One_Does_Not_Simply_Ship_Web_Games_with_Godot_Yet_mp3.mp3",
+  "sha256": "dc3d7849ea0b1eca4c1568455df27227d63ffeacf185f962d860c75a1095bc54",
+  "language": "en",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "questions": {
+    "ru": [
+      "Что говорили про память?",
+      "Какие проблемы возникли на iOS?"
+    ],
+    "en": [
+      "What did he say about memory?",
+      "What problems occurred on iOS?"
+    ]
+  },
+  "id": "godot",
+  "duration": 1560.277333,
+  "model": "Systran/faster-whisper-small",
+  "revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "segments": [
+    {
+      "start_seconds": 15.35,
+      "end_seconds": 25.5,
+      "text": "Making games with plain HTML, JavaScript and CSS is certainly possible, but you might miss some features of a full-blown game engine like Godot.",
+      "translation": "Игру вполне можно сделать на обычных HTML, JavaScript и CSS. Но при этом может не хватать некоторых возможностей полноценного игрового движка вроде Godot.",
+      "edited": true
+    },
+    {
+      "start_seconds": 25.6,
+      "end_seconds": 29.71,
+      "text": "So what's the current status of using Godot for web games?",
+      "translation": "Как сегодня обстоят дела с разработкой браузерных игр на Godot?",
+      "edited": true
+    },
+    {
+      "start_seconds": 30.31,
+      "end_seconds": 40.77,
+      "text": "Well, here's the right person to answer this question. Luca Leonardi has worked on several games in the past, he's working currently in web development and released much games.",
+      "translation": "На этот вопрос ответит Лука Леонарди. Он работал над несколькими играми, сейчас занимается веб-разработкой и уже выпустил много игр.",
+      "edited": true
+    },
+    {
+      "start_seconds": 41.49,
+      "end_seconds": 50.17,
+      "text": "So yeah, he has an in-depth knowledge of what you can do and what you can't. So let's welcome Luca Leonardi.",
+      "translation": "Он отлично знает, что можно сделать, а что нет. Встречайте Луку Леонарди!",
+      "edited": true
+    },
+    {
+      "start_seconds": 55.6,
+      "end_seconds": 58.88,
+      "text": "OK. I'm not used to the microphone, so OK.",
+      "translation": "Ладно, я ещё не привык к микрофону.",
+      "edited": true
+    },
+    {
+      "start_seconds": 61.02,
+      "end_seconds": 81.74,
+      "text": "Hello, everyone. Thank you for being here. My name is Luca Leonardi. And today, we're going to talk about web games. In particular, we are going to see what are web games, why they are interesting, and how How does Godot fit currently in the web gaming environment?",
+      "translation": "Здравствуйте, спасибо, что вы здесь, меня зовут Лука Леонарди, и сегодня мы поговорим о веб-играх, в частности, мы посмотрим, что такое веб-игры, почему они интересны, и как Годо вписывается сейчас в игровую среду?"
+    },
+    {
+      "start_seconds": 84.43,
+      "end_seconds": 94.45,
+      "text": "Something about me. I'm known as Laxcel on the web. I published a few games, both on mobile and the web.",
+      "translation": "Что-то обо мне, я известен как Лакссел в интернете, я опубликовал несколько игр, как на мобильном, так и на веб-сайте."
+    },
+    {
+      "start_seconds": 95.45,
+      "end_seconds": 107.07,
+      "text": "I have more than five years of Godot experience. One of the most famous games I published is Zook Adventure. It's a 2D platform game available for Android.",
+      "translation": "У меня больше пяти лет опыта Годо, одна из самых известных игр, которые я опубликовал, это Зок Адвью. Это 2D-платформа, доступная для Android."
+    },
+    {
+      "start_seconds": 108.45,
+      "end_seconds": 130.21,
+      "text": "and yeah in general what I want to offer today is the point of view not just for from an obvious to go to 10 to just but also from a developer who actually ship games for web platform so I I have actual needs for for my games today I came",
+      "translation": "и да, в целом, то, что я хочу предложить сегодня, это точка зрения не только для того, чтобы перейти от очевидного до 10 к просто, но и от разработчика, который на самом деле отправляет игры на веб-платформу, так что у меня есть реальные потребности для моих игр сегодня я пришел"
+    },
+    {
+      "start_seconds": 130.21,
+      "end_seconds": 140.43,
+      "text": "here with the rising pixel rising pixel is the company I work for this my beautiful team, mainly Spanish and canary and colleagues.",
+      "translation": "Я работаю на эту компанию, мою прекрасную команду, главным образом на испанский, канарейку и коллегу."
+    },
+    {
+      "start_seconds": 141.65,
+      "end_seconds": 155.29,
+      "text": "So something real quickly about my company. We are located in Canary Islands in Spain. We have more than 10 years of experience and our main focus are HTML5 games.",
+      "translation": "Итак, что-то очень быстро в моей компании. Мы находимся на Канарских островах в Испании. У нас более 10 лет опыта, и наша главная задача — HTML5."
+    },
+    {
+      "start_seconds": 156.67,
+      "end_seconds": 170.11,
+      "text": "So we do serious game, educational games and more recently we started publishing games on a platform like Crazy Game, Poki, Play Gama, so our game are available for the public.",
+      "translation": "Итак, мы играем в серьёзные игры, образовательные игры, и совсем недавно мы начали публиковать игры на платформе, такой как Crazy Game, Poki, Play Gama, так что наша игра доступна для общественности."
+    },
+    {
+      "start_seconds": 173.0,
+      "end_seconds": 189.3,
+      "text": "Those are some of the games we published, different platforms like, as I said, for example Poki, Crazy Games, Cool Math Games, which they focus on puzzle mathematical games or game distribution.",
+      "translation": "Это некоторые из игр, которые мы опубликовали, различные платформы, такие, как, как я сказал, например, Poki, Crazy Games, Col Math Games, которые они фокусируются на математических играх или распределении игр."
+    },
+    {
+      "start_seconds": 189.78,
+      "end_seconds": 202.64,
+      "text": "You can find those games available online. I will also share the slides at the end of the presentation. So, what are web games? Actually, also known as HTML5 games.",
+      "translation": "Вы можете найти эти игры в Интернете. Я также поделюсь слайдами в конце презентации. Итак, что такое веб-игры? Вообще-то, также известные как игры HTML5."
+    },
+    {
+      "start_seconds": 203.84,
+      "end_seconds": 218.98,
+      "text": "The idea of web games is that they are games easily available, instant gaming. They run on different platforms like, for example, desktop, mobile, but also on smart devices, smart watches.",
+      "translation": "Идея интернет-игр заключается в том, что они легкодоступны, мгновенные игры. Они работают на различных платформах, таких как, например, настольные, мобильные, но также на умных устройствах, умные часы."
+    },
+    {
+      "start_seconds": 220.92,
+      "end_seconds": 231.46,
+      "text": "So the idea is that they are small insights, easily available, and don't require a download so you can play directly from your browser.",
+      "translation": "Идея в том, что они маленькие озарения, легкодоступные, и не требуют скачивания, так что вы можете играть непосредственно из своего браузера."
+    },
+    {
+      "start_seconds": 232.4,
+      "end_seconds": 243.6,
+      "text": "They have a lot of potential in terms of both user acquisition, thanks to platforms like, for example, for example, Chris Gaines of Poki that publish your game.",
+      "translation": "Они обладают большим потенциалом с точки зрения приобретения обоих пользователей благодаря, например, платформам, например, Крису Гейнсу из Поки, который публикует вашу игру."
+    },
+    {
+      "start_seconds": 245.25,
+      "end_seconds": 254.32,
+      "text": "And also monetization. There are various ways to monetize your web games, like interstitial ads, rewarding ads.",
+      "translation": "Есть различные способы монетизации ваших интернет-игр, например, интерстициальная реклама, наградная реклама."
+    },
+    {
+      "start_seconds": 256.25,
+      "end_seconds": 271.46,
+      "text": "I don't ask you to trust me, actually, about this, but I want to show some data that proves what I'm talking about. The current state of the market shows that HTML5 games are growing.",
+      "translation": "Я не прошу вас доверять мне, на самом деле, об этом, но я хочу показать некоторые данные, которые доказывают то, о чем я говорю."
+    },
+    {
+      "start_seconds": 271.8,
+      "end_seconds": 281.34,
+      "text": "It's a growing market. There is this compound annual growth rate of 3.1% every year, and it keeps growing.",
+      "translation": "Этот совокупный годовой рост составляет 3,1% каждый год, и он продолжает расти."
+    },
+    {
+      "start_seconds": 283.66,
+      "end_seconds": 304.24,
+      "text": "Some data. I'm going to go briefly on this slide because it's packed with a lot of information. But, as I said, it's a growing market, and the more and more devs show the data, ships to dev every year, and there are more and more new games shipped on web platforms.",
+      "translation": "Я собираюсь кратко рассказать об этом слайде, потому что в нем много информации, но, как я уже сказал, это растущий рынок, и чем больше и больше девов показывают данные, корабли для девации каждый год, и все больше и больше новых игр отправляются на веб-платформы."
+    },
+    {
+      "start_seconds": 305.52,
+      "end_seconds": 315.98,
+      "text": "Crazy games and Pocky are growing platforms that reach hundreds of millions of users, and there are interesting monetization options.",
+      "translation": "Сумасшедшие игры и Pocky растут платформы, которые охватывают сотни миллионов пользователей, и есть интересные варианты монетизации."
+    },
+    {
+      "start_seconds": 317.34,
+      "end_seconds": 330.14,
+      "text": "But I'm not a marketer, I'm just a developer, so if you're interested, I can share the slide if you see them. So the question is, can I use Godot for making web games?",
+      "translation": "Но я не маркетолог, я просто застройщик, так что, если вам интересно, я могу поделиться слайдом, если вы их увидите."
+    },
+    {
+      "start_seconds": 331.6,
+      "end_seconds": 332.12,
+      "text": "It depends.",
+      "translation": "Зависит от того."
+    },
+    {
+      "start_seconds": 336.3,
+      "end_seconds": 351.48,
+      "text": "Why Godot is cool? I go to the school for many different reasons, amazing options and for different reasons which are of course permissive license because it's open source so it's going to be free forever.",
+      "translation": "Я хожу в школу по разным причинам, удивительным вариантам и разным причинам, которые, конечно же, разрешительны, потому что это открытый источник, так что он будет свободен навсегда."
+    },
+    {
+      "start_seconds": 352.38,
+      "end_seconds": 365.14,
+      "text": "It allows export on multiple platforms so not just web, but also desktop, mobile, you name it and for that reason it also supports 3D so it's a really powerful engine, general purpose engine.",
+      "translation": "Он позволяет экспортировать на нескольких платформах, так что не только веб, но и рабочий стол, мобильный, вы называете его, и по этой причине он также поддерживает 3D, так что это действительно мощный двигатель общего назначения."
+    },
+    {
+      "start_seconds": 366.68,
+      "end_seconds": 378.26,
+      "text": "It's really good for fast prototyping and iterations with GDScript, which allows you to make fast prototypes also, for example, for game jams.",
+      "translation": "Это действительно хорошо для быстрых прототипов и итераций с GDScript, что позволяет создавать быстрые прототипы также, например, для игровых джемов."
+    },
+    {
+      "start_seconds": 379.8,
+      "end_seconds": 399.42,
+      "text": "In my opinion, it has an amazing usability, that's why one of the reasons why I use it. It's really great for doing UI in games, for example. Also, it has really great integration with Git, so also it makes working with other team members really easy.",
+      "translation": "По-моему, у него потрясающая удобство использования, вот почему одна из причин, почему я использую его. Это очень хорошо для того, чтобы делать UI в играх, например. Кроме того, он очень хорошо интегрирован с Git, так что также это делает работу с другими членами команды очень простой."
+    },
+    {
+      "start_seconds": 401.46,
+      "end_seconds": 411.76,
+      "text": "Unfortunately, there are other more specialized engines regarding the web environment currently. For example, a specific default construct.",
+      "translation": "К сожалению, в настоящее время существуют и другие более специализированные двигатели, касающиеся веб-сайта."
+    },
+    {
+      "start_seconds": 411.76,
+      "end_seconds": 424.98,
+      "text": "I also show Unity, even though it suffers from some of the similar problems of Godot, but the data shows that Unity is used a lot for web games.",
+      "translation": "Я также показываю Юнити, даже несмотря на то, что она страдает от некоторых аналогичных проблем Годо, но данные показывают, что Юнити часто используется для веб-игр."
+    },
+    {
+      "start_seconds": 425.32,
+      "end_seconds": 428.26,
+      "text": "Also they recently started supporting WebGPU.",
+      "translation": "Кроме того, недавно они начали поддерживать WebGPU."
+    },
+    {
+      "start_seconds": 430.2,
+      "end_seconds": 448.52,
+      "text": "But yeah, currently the market offers other more specialized options. This doesn't want to be a comparison. I just want to offer my point of view and my company point of view of why we use another engine.",
+      "translation": "Но, да, рынок предлагает другие более специализированные варианты, это не хочет быть сравнением, я просто хочу изложить свою точку зрения и свою точку зрения компании на то, почему мы используем другой двигатель."
+    },
+    {
+      "start_seconds": 449.92,
+      "end_seconds": 464.48,
+      "text": "Because in our company for making web games we use Construct 3. And the reason is that mainly it comes down to two main factors which are build sides and loading times.",
+      "translation": "Потому что в нашей компании для создания веб-игр мы используем конструкцию 3. И причина в том, что в основном она сводится к двум основным факторам, которые состоят в создании сторон и времени загрузки."
+    },
+    {
+      "start_seconds": 464.48,
+      "end_seconds": 479.68,
+      "text": "which is something that Construct3 does very well. Usually web builds with Construct goes down to 5 megabytes, which is perfect for web games.",
+      "translation": "Как правило, строения веб-построек снимаются до 5 мегабайтов, что идеально подходит для веб-игр."
+    },
+    {
+      "start_seconds": 480.28,
+      "end_seconds": 502.14,
+      "text": "Construct also offers good performances and a strong stability across devices, which is important when releasing a web games, which is meant to run on a different type of devices as we saw and also offers great tools integrations for example with",
+      "translation": "Строение также обеспечивает хорошие спектакли и прочную стабильность между устройствами, что важно при выпуске веб-игр, которые предназначены для работы на другом типе устройств, как мы видели, и также предлагает отличные интерфейсы инструментов, например с"
+    },
+    {
+      "start_seconds": 502.14,
+      "end_seconds": 515.6,
+      "text": "Firebase or other other tools which we use a lot in the company where I work and makes it a very strong option for web games.",
+      "translation": "Пожарная база или другие инструменты, которые мы часто используем в компании, где я работаю, и делают это очень сильным вариантом для веб-игр."
+    },
+    {
+      "start_seconds": 516.92,
+      "end_seconds": 535.92,
+      "text": "So yeah this is not what the presentation is about, it's not a fight between Godot and other engines, it's just what I want to try to put a light on is what is currently missing from Godot to put it on the same level of other more specialized engines.",
+      "translation": "Так что да, это не то, о чем речь в презентации, это не борьба между Годотом и другими двигателями, это просто то, что я хочу попытаться включить свет, это то, что в настоящее время отсутствует от Годота, чтобы поместить его на тот же уровень других более специализированных двигателей."
+    },
+    {
+      "start_seconds": 536.96,
+      "end_seconds": 551.74,
+      "text": "I want to do this by seeing a real case scenario, a case study which is This is Balloon, a game I published on our platform on Crazy Games.",
+      "translation": "Я хочу сделать это, посмотрев реальный сценарий, тематическое исследование, которое называется \"Это Баллон\", игра, которую я опубликовал на нашей платформе на \"Сумасшедшие игры\"."
+    },
+    {
+      "start_seconds": 552.4,
+      "end_seconds": 565.52,
+      "text": "So today I would like to show you the process of publishing this game on the platform, the pain I encountered, and some work around, some fixes I found at the current state of the web exports.",
+      "translation": "Сегодня я хотел бы показать вам процесс публикации этой игры на платформе, боль, с которой я столкнулся, и кое-какую работу вокруг, некоторые исправления, которые я нашел в текущем состоянии интернет-экспорта."
+    },
+    {
+      "start_seconds": 568.66,
+      "end_seconds": 573.76,
+      "text": "Balloon is simply a roguelike where you control a cannon and you shoot bubbles.",
+      "translation": "Бэллоун - просто жулик, где ты контролируешь пушки и стреляешь в пузыри."
+    },
+    {
+      "start_seconds": 576.26,
+      "end_seconds": 587.64,
+      "text": "The idea is to reach the highest possible score. You can pick upgrades and that's basically the core loop of the game.",
+      "translation": "Идея в том, чтобы достичь максимально возможного уровня. Вы можете выбрать усовершенствования, и это в основном основная петля игры."
+    },
+    {
+      "start_seconds": 587.92,
+      "end_seconds": 592.0,
+      "text": "It's a simple game. It's well suitable for a web platform.",
+      "translation": "Это простая игра. Она подходит для веб-платформы."
+    },
+    {
+      "start_seconds": 595.14,
+      "end_seconds": 607.68,
+      "text": "So let's talk a bit about the development and the publishing of it. It started from a game jam, the global game jam, and it's made with Godot 4.3.",
+      "translation": "Итак, давайте немного поговорим о разработке и публикации игры. Она началась с игрового джема, глобального джема, и она сделана с Годотом 4.3."
+    },
+    {
+      "start_seconds": 609.62,
+      "end_seconds": 625.52,
+      "text": "We basically did almost all the game, it's not looping the video, okay, never mind. We basically did all the game in two days, in one weekend, the core gameplay mechanics.",
+      "translation": "Мы практически сделали почти всю игру, это не петля видео, ладно, неважно. Мы сделали всю игру за два дня, за один выходной, основную механику игровой игры."
+    },
+    {
+      "start_seconds": 625.52,
+      "end_seconds": 639.48,
+      "text": "And then after the gem, I started contacting some publishers. I tried to contact Pocky, Crazy Games, starting from the major and going to other publishers.",
+      "translation": "А потом, после камня, я связался с некоторыми издательствами, попытался связаться с Поки, сумасшедшими Играми, начиная с майора и отправляясь к другим издателям."
+    },
+    {
+      "start_seconds": 640.4,
+      "end_seconds": 652.4,
+      "text": "And Crazy Games showed some interest in the game, but they asked for some changes. This is not unusual that the publisher asked for changes to the game.",
+      "translation": "И Crazy Games проявили определенный интерес к игре, но они попросили внести некоторые изменения."
+    },
+    {
+      "start_seconds": 652.4,
+      "end_seconds": 673.74,
+      "text": "So there was this first interaction, iteration of back and forth between me and the publisher. So for example, one of the biggest changes they asked for was making the game landscape because initially the game was for a portrait view, for a mobile view,",
+      "translation": "Первое взаимодействие между мной и издателем было связано с итерией, так что, например, одним из самых больших изменений, о которых они просили, было создание игрового ландшафта, потому что изначально игра была для портретного вида, для мобильного вида,"
+    },
+    {
+      "start_seconds": 674.32,
+      "end_seconds": 688.88,
+      "text": "and they asked for a landscape change because they remain audiences on desktop. I also had to implement the publisher SDK, which is common also to implement the SDK of the publisher.",
+      "translation": "И они попросили изменить ландшафт, потому что они остаются зрителями на рабочем столе. Мне также пришлось внедрить издатель SDK, который также является обычным для реализации SDK издателя."
+    },
+    {
+      "start_seconds": 689.54,
+      "end_seconds": 702.76,
+      "text": "And there was this back and forth of feedbacks regarding the gameplay, especially some of the feedbacks were focused on ads placement.",
+      "translation": "И были такие отзывы о геймплее, особенно некоторые отзывы были сосредоточены на размещении объявлений."
+    },
+    {
+      "start_seconds": 702.76,
+      "end_seconds": 717.98,
+      "text": "So, the type of ads used rewarding ads for monetization purposes. After this back and forth that lasted, I don't know, maybe one month or something, of changes.",
+      "translation": "Так что, такие рекламы использовали наградные рекламы для целей монетизации, после того, как это продолжалось, я не знаю, может быть, месяц или что-то вроде, изменений."
+    },
+    {
+      "start_seconds": 719.84,
+      "end_seconds": 741.68,
+      "text": "The game finally got approved and I managed to publish the game on the platform. So, I would like to share some of the issues I encountered during this process and some of the workarounds I found at the current state of",
+      "translation": "Игра наконец-то была одобрена, и мне удалось опубликовать игру на платформе."
+    },
+    {
+      "start_seconds": 741.68,
+      "end_seconds": 763.68,
+      "text": "Godot. So the first pain point, of course, was the build sites. As I said, it's really important for web games to have as small build sites because they have to be fast accessible and also accessible to maybe countries that don't have strong internet",
+      "translation": "Годот, первый момент боли, конечно, был сайты построения. Как я уже сказал, очень важно, чтобы веб-игры имели небольшие сайты, потому что они должны быть быстро доступны и доступны, возможно, странам, у которых нет сильного интернета."
+    },
+    {
+      "start_seconds": 763.68,
+      "end_seconds": 777.58,
+      "text": "infrastructures. So the build size is essential. I had an issue with crazy games at the beginning because the build size was too big and I had to find a way to reduce the build size.",
+      "translation": "У меня была проблема с сумасшедшими играми в начале, потому что размер здания был слишком большим и мне пришлось найти способ уменьшить размер здания."
+    },
+    {
+      "start_seconds": 777.78,
+      "end_seconds": 789.2,
+      "text": "They also also didn't allow me to check the mobile flag for the game, even though it supported mobile, because the build size was over 20 megabytes.",
+      "translation": "Они также не позволили мне проверить мобильный флаг для игры, несмотря на то, что он поддерживал мобильный, потому что размер здания был более 20 мегабайтов."
+    },
+    {
+      "start_seconds": 789.56,
+      "end_seconds": 796.36,
+      "text": "I think the original one when I first did the build was around 40 or 50 megabytes or something.",
+      "translation": "По-моему, в первый раз в здании было около 40 или 50 мегабайтов или что-то в этом роде."
+    },
+    {
+      "start_seconds": 798.56,
+      "end_seconds": 820.4,
+      "text": "The solution, at least at the moment is this amazing guide that you can find on internet brought by Bob Carr I think the guy's called on his blog and it's a really useful guide actually not just for web builds but for Godot builds in",
+      "translation": "Решение, по крайней мере в данный момент, это удивительное руководство, которое вы можете найти в интернете, привезенное Бобом Карром Я думаю, что парень позвонил в свой блог и это действительно полезное руководство не только для веб-стройки, но и для Годо"
+    },
+    {
+      "start_seconds": 820.4,
+      "end_seconds": 834.66,
+      "text": "general that explains how to reduce the build size of a project so basically you have to create a custom template and stripped down parts of the engine that are not used.",
+      "translation": "Генерал, который объясняет, как уменьшить размер композиции проекта, так что, по сути, вам нужно создать заказный шаблон и стереть части двигателя, которые не используются."
+    },
+    {
+      "start_seconds": 835.64,
+      "end_seconds": 853.34,
+      "text": "So for example, my game did not use any 3D, so I just removed this part from the engine. So this guide basically explains you how to remove all these unnecessary parts and you can improve your build size by a lot.",
+      "translation": "Так, например, в моей игре не было 3D, поэтому я только что удалил эту часть из двигателя. Таким образом, это руководство в основном объясняет, как удалить все ненужные части и вы можете увеличить свой размер."
+    },
+    {
+      "start_seconds": 853.34,
+      "end_seconds": 864.74,
+      "text": "I managed to go under 20 megabytes for my game, I think around 70 megabytes.",
+      "translation": "Мне удалось забрать 20 мегабайтов для моей игры, я думаю около 70 мегабайт."
+    },
+    {
+      "start_seconds": 866.44,
+      "end_seconds": 884.42,
+      "text": "So this allowed me to publish the game and also mark it as mobile available. I recently discovered also talking with Dom and that there are even more improvements that can be done regarding the minification of the build sites.",
+      "translation": "Это позволило мне опубликовать игру и отметить ее как доступную мобильную. Недавно я обнаружила также разговор с Домом и что есть еще больше улучшений, которые можно сделать в отношении минификации стройплощадок."
+    },
+    {
+      "start_seconds": 885.14,
+      "end_seconds": 902.06,
+      "text": "For example, the game can be compressed before being published. And I know there is some work being done on this part of the engine to basically implement directly this function from the export menu.",
+      "translation": "Например, игра может быть сжата до публикации, и я знаю, что в этой части двигателя делается некоторая работа, чтобы в основном реализовать эту функцию непосредственно из меню экспорта."
+    },
+    {
+      "start_seconds": 902.06,
+      "end_seconds": 911.98,
+      "text": "so it doesn't have to be a manual changes and simplification that can be directly done from Godot.",
+      "translation": "Так что это не обязательно должны быть ручные изменения и упрощение, которые можно сделать непосредственно от Годо."
+    },
+    {
+      "start_seconds": 914.72,
+      "end_seconds": 927.94,
+      "text": "Another big issue that currently Godot have are iOS issues. So unfortunately the Godot web builds don't work well on iOS devices.",
+      "translation": "Ещё одна серьёзная проблема Godot связана с iOS. К сожалению, веб-сборки Godot плохо работают на устройствах с iOS.",
+      "edited": true
+    },
+    {
+      "start_seconds": 927.94,
+      "end_seconds": 949.86,
+      "text": "And I would love to share with you a workaround with this, but I don't have one. So if you're looking for stability, probably at the moment for web games, the most suitable option would be to stick to Godot 3, because it does work better on iOS devices.",
+      "translation": "И я хотел бы поделиться с вами кое-чем, но у меня его нет, так что если вы ищете стабильность, возможно, в данный момент для веб-игр, наиболее подходящим вариантом было бы придерживаться Godot 3, потому что это работает лучше на устройствах iOS."
+    },
+    {
+      "start_seconds": 949.86,
+      "end_seconds": 969.4,
+      "text": "It seems like this is an Apple side problem mainly, so it should be more about communication between Godot team and Apple for improving on this aspect. I know that improvements are being made.",
+      "translation": "Похоже, проблема в основном на стороне Apple. Чтобы её решить, командам Godot и Apple нужно больше общаться. Я знаю, что улучшения уже есть.",
+      "edited": true
+    },
+    {
+      "start_seconds": 969.4,
+      "end_seconds": 983.28,
+      "text": "But at the current state Godot 4 still have issues on iOS devices. And the last issue I found that I would like to share was a problem about memory leaks.",
+      "translation": "Но пока на устройствах с iOS у Godot 4 всё ещё есть проблемы. Последняя проблема, о которой я хочу рассказать, — утечки памяти.",
+      "edited": true
+    },
+    {
+      "start_seconds": 984.4,
+      "end_seconds": 996.7,
+      "text": "So I found out after the release of my game that after, if the play session of the game was too long, the game just crashed.",
+      "translation": "После выхода игры я узнала, что после, если игровая сессия была слишком долгой, игра просто разбилась."
+    },
+    {
+      "start_seconds": 998.32,
+      "end_seconds": 1018.44,
+      "text": "After some research and debugging, I realized that it was related to a memory leak problem. And I wanted to pinpoint this in the presentation, not really to offer a solution about this because of course there are many different approaches for this, but more as a reminder that",
+      "translation": "После исследования и отладки я понял, что дело в утечке памяти. Я упоминаю об этом в докладе скорее для напоминания, чем ради конкретного решения. Подходов очень много…",
+      "edited": true
+    },
+    {
+      "start_seconds": 1018.44,
+      "end_seconds": 1034.26,
+      "text": "building for web requires its own optimization. Like building for web is different than making games for mobile devices and is different And of course, from making games for desktop.",
+      "translation": "Как и для создания интернета, это отличается от создания игр для мобильных устройств и, конечно же, от создания игр для рабочего стола."
+    },
+    {
+      "start_seconds": 1035.3,
+      "end_seconds": 1047.4,
+      "text": "So web games require their own optimization. One possible solution for memory leak is object pooling, which is not instantiating all the bullets of the cannon…",
+      "translation": "Браузерным играм нужна особая оптимизация. Один из возможных способов решить проблему с утечкой памяти — пул объектов. Например, можно не создавать заново все снаряды пушки…",
+      "edited": true
+    },
+    {
+      "start_seconds": 1047.62,
+      "end_seconds": 1069.24,
+      "text": "In this case, for example, but every time the Canon shoots, but instantiating every ballet at the beginning and then just move them around. Another web optimization is for sure asset optimization, so being sure that your assets are compressed, are small in size, also to improve the final build size.",
+      "translation": "В данном случае, например, но каждый раз, когда канон снимается, но подсчитывает каждый балет в начале, а затем просто передвигает его. Еще одна оптимизация веб-сайта - это надежная оптимизация активов, так что, будучи уверенным, что ваши активы сжаты, маленькие по размеру, также для улучшения окончательного размера."
+    },
+    {
+      "start_seconds": 1075.92,
+      "end_seconds": 1089.66,
+      "text": "So, what is currently missing from Godot to make it competitive on the HTML5 market? I tried to summarize what is missing from this slide.",
+      "translation": "Итак, что в настоящее время отсутствует в Godot, чтобы сделать его конкурентоспособным на рынке HTML5? Я попытался резюмировать то, что отсутствует на этом слайде."
+    },
+    {
+      "start_seconds": 1090.73,
+      "end_seconds": 1103.56,
+      "text": "We already touched some of those points, but to recap, the first two were for sure smaller build sites and shorter loading times.",
+      "translation": "Мы уже затронули некоторые из этих моментов, но, если подытожить, первые два пункта были точно более мелкими строительными объектами и более короткими сроками погрузки."
+    },
+    {
+      "start_seconds": 1104.04,
+      "end_seconds": 1125.44,
+      "text": "Smaller build sites, as I said, there is a guide available, so currently it's not that big of a problem. them, there are solutions and there is work done in this area. Shorting loading times also is another important aspect, because it's related to build sites, but small build sites doesn't necessarily mean",
+      "translation": "Как я уже говорил, есть руководство по меньшему строительству, так что в настоящее время это не такая большая проблема. Они, есть решения и работа в этой области. Сокращение времени загрузки также является еще одним важным аспектом, потому что это связано со строительными площадками, но небольшие стройматериалы не обязательно означают, что"
+    },
+    {
+      "start_seconds": 1125.44,
+      "end_seconds": 1140.36,
+      "text": "short loading times. Currently the way Godot loads game, the project project is by loading the full project at the start of the page, on landing on the web page.",
+      "translation": "В настоящее время, как Godot загружает игру, проект заключается в загрузке всего проекта в начале страницы при посадке на веб-страницу."
+    },
+    {
+      "start_seconds": 1140.86,
+      "end_seconds": 1158.86,
+      "text": "This is not the optimal way for loading times because it leads to longer loading times. A better approach would be to make smaller pieces of the project and then load those parts on demand.",
+      "translation": "Это не является оптимальным способом определения сроков погрузки, поскольку это ведет к увеличению сроков погрузки."
+    },
+    {
+      "start_seconds": 1160.96,
+      "end_seconds": 1174.54,
+      "text": "There are solutions, there are workarounds that I recently discovered for shortening loading times, but currently it's not something that's implemented directly in the engine.",
+      "translation": "Есть решения, есть работы, которые я недавно обнаружил для сокращения времени загрузки, но в настоящее время это не то, что применяется непосредственно в двигателе."
+    },
+    {
+      "start_seconds": 1175.14,
+      "end_seconds": 1185.8,
+      "text": "And that will make a big difference in the web environment. The third point is stability and compatibility across devices.",
+      "translation": "Третий момент - стабильность и совместимость устройств."
+    },
+    {
+      "start_seconds": 1185.8,
+      "end_seconds": 1200.02,
+      "text": "So, for example, we talked about iOS issues. This can be a problem for companies that want to use Godot professionally for web games.",
+      "translation": "Мы уже говорили о проблемах на iOS. Они могут помешать компаниям, которые хотят профессионально разрабатывать браузерные игры на Godot.",
+      "edited": true
+    },
+    {
+      "start_seconds": 1200.78,
+      "end_seconds": 1215.14,
+      "text": "Stable performance. In general, Godot offers good performance and also with the right optimization, it's doable. but it's another important aspect to notice.",
+      "translation": "В целом, Godot предлагает хорошие результаты, а также правильную оптимизацию, это осуществимо. Но это еще один важный аспект, который следует заметить."
+    },
+    {
+      "start_seconds": 1215.9,
+      "end_seconds": 1230.46,
+      "text": "And the fifth point, which is more of a personal consideration, I think, are official integrations. Those are really important for publishing for web or also HTML5 games in general.",
+      "translation": "И пятый момент, который, как мне кажется, скорее является личным соображением, это официальная интеграция. Они действительно важны для публикации в Интернете или для игры HTML5."
+    },
+    {
+      "start_seconds": 1230.46,
+      "end_seconds": 1250.1,
+      "text": "I understand that being an open source project, it really depends on volunteers and on people that are willing to create tools, create plugins that can connect to the project,",
+      "translation": "Я понимаю, что, будучи проектом с открытым исходным кодом, он действительно зависит от добровольцев и от людей, которые готовы создать инструменты, создать подключённые к проекту,"
+    },
+    {
+      "start_seconds": 1250.9,
+      "end_seconds": 1272.58,
+      "text": "while other other engines may have some official type of integrations, but this is really important for example for analytics, for multiplayer or in general game services that you're really useful when publishing for web, so it will be great if there were some",
+      "translation": "в то время как другие двигатели могут иметь какой-то официальный тип интеграции, но это действительно важно, например, для анализа, для мультиплеера или для общих игровых сервисов, которые вы действительно полезны при публикации для Интернета, так что было бы здорово, если бы были некоторые"
+    },
+    {
+      "start_seconds": 1272.58,
+      "end_seconds": 1283.5,
+      "text": "official integration or maybe if the Godot association will pay some volunteers just to work on official integrations. So,",
+      "translation": "Официальная интеграция или, возможно, если ассоциация Годо заплатит некоторым добровольцам, просто чтобы работать над официальной интеграцией."
+    },
+    {
+      "start_seconds": 1285.42,
+      "end_seconds": 1307.28,
+      "text": "the conclusion is that let's try to answer the question, why should I choose Godot? Can I choose Godot for making web games? My personal answer to this question is Godot is really great in general, but specifically also for web games, for usability, prototyping",
+      "translation": "Мой личный ответ на этот вопрос: Годо в целом очень хорош, но в особенности для веб-игр, для удобства использования, прототипирования."
+    },
+    {
+      "start_seconds": 1307.28,
+      "end_seconds": 1329.0,
+      "text": "speed and fantastic growing community. What I really like about Godot is that it's really, really fast to make games, to ship games with it, and one of the interesting things about web is that it can also be used as a platform for testing idea, for receiving feedbacks,",
+      "translation": "Что мне действительно нравится в Годо, так это то, что очень, очень быстро создавать игры, отправлять с ними игры, и одна из интересных вещей в сети это то, что она также может быть использована как платформа для тестирования идеи, для получения обратной связи,"
+    },
+    {
+      "start_seconds": 1330.06,
+      "end_seconds": 1350.28,
+      "text": "and Godot allows to ship very fast games and iterate on idea, test if a prototype can work or not, and then eventually also move on other platforms, maybe use a web platform as a ramp to validate an idea and then maybe move on mobile or something else.",
+      "translation": "и Godot позволяет отправить очень быстрые игры и итерировать идеи, проверить, может ли прототип работать или нет, и в конечном итоге также переместиться на другие платформы, возможно, использовать веб-платформу как рампу для подтверждения идеи и затем, возможно, перейти на мобильный или что-то еще."
+    },
+    {
+      "start_seconds": 1350.4,
+      "end_seconds": 1361.16,
+      "text": "It's also true that web platforms usually in the contract, they don't allow to publish on other web platforms, but they don't care that much about mobile.",
+      "translation": "Также верно, что веб-платформы обычно в контракте, они не разрешают публиковаться на других веб-платформах, но они не очень заботятся о мобильном."
+    },
+    {
+      "start_seconds": 1361.68,
+      "end_seconds": 1378.56,
+      "text": "So your game can be both on web and on mobile, for example. Being a general-purpose engine, it does many things as we saw, 2D, 3D, and you can build on many different platforms.",
+      "translation": "Так что ваша игра может быть как в интернете, так и на мобильном, например. Будучи двигателем общего назначения, она делает многое, что мы видели, 2D, 3D, и вы можете строить на многих различных платформах."
+    },
+    {
+      "start_seconds": 1379.58,
+      "end_seconds": 1390.36,
+      "text": "So of course, it finds it difficult to compete with more specialized engines like, for example, Construct 3. However, I think we are on the right track.",
+      "translation": "Конечно, трудно конкурировать с более специализированными двигателями, например, со строительством 3."
+    },
+    {
+      "start_seconds": 1390.64,
+      "end_seconds": 1407.52,
+      "text": "I think progress is being made. I have faith in the project, in the community, so overall I feel like Godot can be in the future also a solid option for WebGame and in general for game development.",
+      "translation": "Я думаю, что прогресс уже достигнут. Я верю в проект, в обществе, так что в целом я чувствую, что Годо может быть в будущем также надежным вариантом для WebGame и в целом для развития игр."
+    },
+    {
+      "start_seconds": 1409.66,
+      "end_seconds": 1410.5,
+      "text": "Thank you.",
+      "translation": "Спасибо."
+    },
+    {
+      "start_seconds": 1418.17,
+      "end_seconds": 1425.93,
+      "text": "You can find also the slide of the presentation from this QR code if you're interested or on the link.",
+      "translation": "Вы также можете найти слайд презентации с этого QR кода, если вы заинтересованы или на связке."
+    },
+    {
+      "start_seconds": 1429.39,
+      "end_seconds": 1434.21,
+      "text": "Do we have time left? Isn't that much time left? Is there a really quick question here?",
+      "translation": "У нас осталось время? У нас есть очень короткий вопрос?"
+    },
+    {
+      "start_seconds": 1438.2,
+      "end_seconds": 1456.18,
+      "text": "Yeah, I'm kind of sold the idea of, yeah, my game is on mobile, and I think actually publishing on the web would be really good. I'm just, if you could go a bit more into detail on the compression issues, because my build size is 120 megabytes.",
+      "translation": "Да, я вроде как продал идею, да, моя игра на мобильном, и я думаю, что публикация в сети была бы действительно хороша."
+    },
+    {
+      "start_seconds": 1456.88,
+      "end_seconds": 1467.0,
+      "text": "Wow. And so it feels like a bit of a stretch to get down to 20. Yeah, it's definitely two big sides for web.",
+      "translation": "Да, это определенно две большие стороны для сети."
+    },
+    {
+      "start_seconds": 1467.8,
+      "end_seconds": 1484.42,
+      "text": "I wanted to keep this presentation simple and not enter into details because it will take a big chunk of time. But to synthesize, you can use broadly for compressing your final build size.",
+      "translation": "Я хотел, чтобы эта презентация была простой и не вдаваться в подробности, потому что это займет большую часть времени. Но чтобы синтезировать, вы можете широко использовать для сжимания вашего окончательного размера."
+    },
+    {
+      "start_seconds": 1484.9,
+      "end_seconds": 1497.86,
+      "text": "So basically when you export for web, you will have two main files, which are PCK and WASMA, which are the two main files that make your web build.",
+      "translation": "Таким образом, когда вы экспортируете в сеть, у вас будет два основных файла, которые являются ПКК и ВАМА, которые являются двумя главными файлами, создающими вашу сеть."
+    },
+    {
+      "start_seconds": 1498.68,
+      "end_seconds": 1520.6,
+      "text": "And you can compress those files using this system, which is called Brotli, to lower it down even more, and you can really strip more than 50% of the So I think that in your case, a combination of custom",
+      "translation": "И вы можете сжимать эти файлы с помощью этой системы, которая называется Бротли, чтобы снизить её еще больше, и вы действительно можете раздеть более 50% так что я думаю, что в вашем случае, комбинация обычая"
+    },
+    {
+      "start_seconds": 1520.6,
+      "end_seconds": 1536.92,
+      "text": "template and compression would already lower a lot the build size of the project. I can share more specific details after the talk if you want.",
+      "translation": "Я могу поделиться более конкретными деталями после разговора, если хотите."
+    },
+    {
+      "start_seconds": 1537.97,
+      "end_seconds": 1543.82,
+      "text": "So another round of applause, please. Thank you. Thank you.",
+      "translation": "Так что еще раз аплодисменты, пожалуйста."
+    }
+  ],
+  "translation_model": "opus-mt-en-ru-ctranslate2-int8",
+  "translation_revision": "9ae164a637a7e380d3e09768899c886af9925afe"
+}

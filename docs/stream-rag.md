@@ -4,6 +4,8 @@
 
 A visitor can ask a question without an account. The public page shows instant matches from the current feed while Go forwards the question to FastAPI on Render. Python searches SQLite FTS5, then Qwen2.5 0.5B Instruct selects evidence from at most three records using constrained generation. The model runs alongside Python on CPU. Only the application can construct citations. A question enters the service only when a visitor asks it or selects an example. No external inference service receives it.
 
+Use [timestamped speech](speech.md) for questions about the contents of the two published recordings. It has a separate index and requires a recording ID. Live directory entries only carry metadata.
+
 Use [Index status](https://riverscope-collector.onrender.com/v1/index) to inspect model readiness, item counts, per-feed timestamps and the last successful refresh. The [public dashboard](https://troyanoff97.github.io/riverscope-engine/#pipeline) combines these with provider health.
 
 ```mermaid
@@ -13,6 +15,8 @@ flowchart LR
     G -->|Current selection| P[Immediate browser matches]
     W[GitHub Actions] -->|Refresh every 30 min| G
     G -->|Validated snapshots| S[(In-memory FTS5)]
+    W -->|Whisper + translation| D[Published speech corpus]
+    D --> R[Filtered retrieval]
     V[Owned VTT or SRT] --> C[(Local caption index)]
     S --> R[Filtered retrieval]
     C --> R
@@ -73,7 +77,7 @@ The engine's `RIVERSCOPE_COLLECTOR` setting is `local` by default (loopback port
 | --- | --- | --- |
 | Kick | Channel, title, topic and language when available | Start time when available. A link opens the channel, which may later show another stream. |
 | YouTube | Channel, title and up to 2,000 characters from the publisher's description when available | Publication date and a video link. An Atom publication does not establish live status. |
-| Imported subtitles | Text of adjacent cues, recording title and channel | Start and end time. YouTube links seek to the start. Kick links open the recording with an explicit time range shown separately. |
+| Imported subtitles and [encoder speech](speech-live.md) | Recognized speech or subtitle text, recording title and channel | Start and end times. YouTube links include the start time. Kick replay links under `/CHANNEL/videos/UUID` request a seek using `?t=SECONDS`. |
 
 The collector samples up to 24 streams per selection. Queries filter the source, topic, age restrictions, language and live status before presenting results. FTS5 uses prefix terms and BM25 within each feed. Channel matches have the highest weight. A model answer stays within one provider. Metadata cannot establish what a speaker said. Requests for spoken content require the caption index.
 
@@ -98,8 +102,10 @@ python -m riverscope.captions ./recording.vtt --rights-confirmed \
 
 Supported source formats include `https://www.youtube.com/watch?v=VIDEO_ID`, `https://kick.com/CHANNEL/videos/UUID` and `https://kick.com/video/UUID`. Use `--mature` for age-restricted recordings. Questions such as `Субтитры YouTube Mirage` can now be answered after a restart without the external feed. Subtitles stay under `data/captions.sqlite3`, outside the public site and Git.
 
+The Kick player may ignore `?t=`. In that case use the numeric time range displayed next to the citation. Legacy Kick URLs under `/video/UUID` open without a seek parameter. [Kick replays expire](https://help.kick.com/en/articles/7112432-kick-vods-stream-replays).
+
 Imports merge adjacent cues across gaps of at most three seconds into passages of up to 40 seconds and 600 characters. Reimporting a recording replaces its passages in a single transaction. A malformed cue rolls the transaction back. To remove that recording, run `python -m riverscope.captions --delete --provider youtube --source "$VIDEO_URL"`.
 
 ## Data handling
 
-No video, audio or chat is captured by this feature. No platform data is used for training. The service keeps no historical feed archive. Only authorized, separately supplied caption files use persistent local indexing. Review [Kick developer terms](https://dev.kick.com/terms-of-service) and [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies) before operating your own deployment.
+The feed collector does not capture video, audio or chat. No platform data is used for training. The service keeps no historical feed archive. Authorized subtitles and transcripts from [separately supplied audio](speech-live.md) can be indexed persistently in the local archive. Review [Kick developer terms](https://dev.kick.com/terms-of-service) and [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies) before operating your own deployment.

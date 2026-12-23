@@ -2,11 +2,13 @@ name: Build speech archive
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - .github/workflows/speech.yml
       - requirements-asr.txt
       - riverscope/transcribe.py
       - docs/speech-sources.json
+      - riverscope/translate_speech.py
 permissions:
   contents: read
 jobs:
@@ -29,6 +31,8 @@ jobs:
         env:
           HF_HUB_DISABLE_XET: "1"
         run: python -m riverscope.transcribe ${{ matrix.recording }} --output built
+      - name: Build Russian search text
+        run: python -m riverscope.translate_speech built/${{ matrix.recording }}.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: speech-${{ matrix.recording }}

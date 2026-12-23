@@ -13,6 +13,12 @@ How did Brian Rast win the final hand of the 2023 Poker Players Championship? Ri
 
 Pick **Кто сейчас в эфире?** for Kick or **Покажи последние видео** for YouTube. Compare the immediate browser matches with the server's cited answer. Press `/` and choose a suggested question to try the 200 published archive records. The full research corpus runs locally. No account, browser model download or API key is required for the demo.
 
+## Ask about spoken words
+
+[Casino game development · 18+](https://troyanoff97.github.io/riverscope-engine/#speech/casino) · [Godot for web games](https://troyanoff97.github.io/riverscope-engine/#speech) · [Speech build](https://github.com/troyanoff97/riverscope-engine/actions/workflows/speech.yml)
+
+Ask **Сколько экранов у игрового автомата?** and select **Слушать 04:50** to compare the answer with Tim Stoddard's voice. Whisper small transcribed two openly licensed recordings. The published sample contains 173 timestamped passages in English with Russian translations. Search runs against the spoken text. Qwen returns evidence IDs and the server resolves them to passages. Audio plays from the conference archive. The [source and licensing notes](docs/speech.md) describe review and publication. A [separate worker](docs/speech-live.md) accepts audio chunks from an authorized encoder.
+
 ## A one-minute tour
 
 | Open | Try | Screenshots |

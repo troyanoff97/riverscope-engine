@@ -1,10 +1,9 @@
 import { $, main, esc, safe, title, link, ico } from './base.js';
 import { locale, t } from './i18n.js';
-import { evidenceBox, hostedEngine, localEngine } from './evidence.js';
+import { evidenceBox, hostedEngine, hostedOrigin, localEngine } from './evidence.js';
+import { speechLabel } from './speech.js';
 
-export const origin = localEngine
-  ? 'http://' + location.hostname + ':8080'
-  : 'https://riverscope-collector.onrender.com';
+export const origin = localEngine ? 'http://' + location.hostname + ':8080' : hostedOrigin;
 export const platforms = { kick: 'Kick', youtube: 'YouTube' };
 const topics = {
   cs2: 'Counter-Strike 2',
@@ -71,7 +70,8 @@ export function streams(_data, id, selectedTopic) {
         'Задайте вопрос о трансляциях Kick или о видео и эфирах YouTube.',
         'Ask about Kick streams or YouTube uploads and live streams.',
       ),
-      `<label class="select"><select id="topic" aria-label="${t('Тема', 'Topic')}">${Object.entries(
+      `<a id="speech-link" class="source" href="#speech">${ico('sound')}${speechLabel}</a>
+       <label class="select"><select id="topic" aria-label="${t('Тема', 'Topic')}">${Object.entries(
         topics,
       )
         .map(([key, label]) => `<option value="${key}"${key === topic ? ' selected' : ''}>${label}</option>`)
@@ -107,6 +107,7 @@ export function streams(_data, id, selectedTopic) {
     document
       .querySelectorAll('.providers [data-id]')
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === provider)));
+    $('#speech-link').setAttribute('href', topic === 'casino' ? '#speech/casino' : '#speech');
     const restricted = !age && topic === 'casino';
     $('#refresh-feed').disabled = restricted;
     if (restricted) {

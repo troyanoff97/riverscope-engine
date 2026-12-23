@@ -1,0 +1,469 @@
+{
+  "title": "Developing Games for the Casino/Gaming Industry",
+  "author": "Tim Stoddard",
+  "channel": "Electromagnetic Field 2018",
+  "source": "https://www.youtube.com/watch?v=k1LUixPsHJM",
+  "original": "https://media.ccc.de/v/emf2018-130-developing-games-for-the-casino-gaming-industry",
+  "audio": "https://cdn.media.ccc.de/events/emf/2018/mp3/emf2018-130-eng-Developing_Games_for_the_Casino_Gaming_Industry_mp3.mp3",
+  "sha256": "1910367799d213dbda388eadd16d0245b6990b28eca6698aa7d300a094cec941",
+  "language": "en",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "questions": {
+    "ru": [
+      "Сколько экранов у игрового автомата?",
+      "Что спикер сказал о C++?"
+    ],
+    "en": [
+      "How many screens can a slot machine have?",
+      "What did the speaker say about C++?"
+    ]
+  },
+  "id": "casino",
+  "duration": 1150.711293,
+  "model": "Systran/faster-whisper-small",
+  "revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "segments": [
+    {
+      "start_seconds": 0.02,
+      "end_seconds": 10.73,
+      "text": "So for the next talk we have Tim Stoddard from Litchfield, presenting on developing games for the gaming and casino industry.",
+      "translation": "Следующим выступит Тим Стоддард из Личфилда. Он расскажет о разработке игр для игорной индустрии и казино.",
+      "edited": true
+    },
+    {
+      "start_seconds": 10.74,
+      "end_seconds": 16.54,
+      "text": "So, please all give him a very warm mid-afternoon welcome, please. Go ahead, Tim.",
+      "translation": "Давайте тепло поприветствуем его. Вам слово, Тим.",
+      "edited": true
+    },
+    {
+      "start_seconds": 18.83,
+      "end_seconds": 29.03,
+      "text": "Yeah, thank you very much. Glad to see a nice, nice sizeable crowd there. So, a little bit more info about who I am.",
+      "translation": "Спасибо большое. Рад, что собралось столько людей. Для начала немного о себе.",
+      "edited": true
+    },
+    {
+      "start_seconds": 32.69,
+      "end_seconds": 33.39,
+      "text": "There we go.",
+      "translation": "Вот так."
+    },
+    {
+      "start_seconds": 35.57,
+      "end_seconds": 52.61,
+      "text": "So, a little bit more specific about myself, so my official job title is as a C++ games programmer. I've been enjoying, I've been loving to make computer games and a whole lot of games and writing code for games.",
+      "translation": "Расскажу о себе чуть подробнее. Моя должность — программист игр на C++. Мне всегда нравилось создавать компьютерные игры и писать для них код.",
+      "edited": true
+    },
+    {
+      "start_seconds": 53.29,
+      "end_seconds": 69.75,
+      "text": "Since I was around 16 or so, I even went to university to study it and then I'm getting like a first-class degree in it. And then I joined the company which I currently work for, Cyclone Games, back in 2015.",
+      "translation": "С тех пор, как мне было около 16 лет, я даже учился в университете, а потом получил степень первоклассного уровня."
+    },
+    {
+      "start_seconds": 70.51,
+      "end_seconds": 80.51,
+      "text": "And I started off as a junior. And as of late 2016, I moved up to a general C++ Games programmer.",
+      "translation": "Я начинал младшим разработчиком, а в конце 2016 года стал программистом игр на C++.",
+      "edited": true
+    },
+    {
+      "start_seconds": 81.61,
+      "end_seconds": 102.93,
+      "text": "So the kind of games that I work on. Well, the two games on the left and the right, White King, 4 to 5 are the games that I specifically worked on. In the middle is a game that, not I worked on specifically, it was one of my colleagues, but it's the kind of game that Cycon game works on.",
+      "translation": "Ну, две игры слева и справа, Белый Король, 4-5 - это игры, над которыми я специально работал."
+    },
+    {
+      "start_seconds": 105.23,
+      "end_seconds": 126.57,
+      "text": "So five real video slot games on massive machines at either betting shops or casinos. So apologies for the crude video recording, this wasn't mine, I haven't to find this on YouTube, there's some recording from within a lad books, but as you've seen this is an example of what's called a B2 category game.",
+      "translation": "Итак, пять настоящих видеоигр на больших автоматах в магазинах или казино. но, как вы видели, это пример так называемой игры категории B2."
+    },
+    {
+      "start_seconds": 127.47,
+      "end_seconds": 143.99,
+      "text": "I'll do a basic rundown of the legal regulatory size, but essentially B2 games are the big paying games which are like £22, £50 per game, you get a longer game with more chance of a reward.",
+      "translation": "Я проведу базовый обзор размера правового регулирования, но по существу B2 игры - это большие платные игры, которые как 22 фунта, 50 фунтов за игру, вы получите более длительную игру с большим шансом получить награду."
+    },
+    {
+      "start_seconds": 145.07,
+      "end_seconds": 155.77,
+      "text": "And you can find these in the UK, although if you follow the recent news there's probably going to be moving out soon, but that's politics for you.",
+      "translation": "И вы можете найти их в Великобритании, хотя, если вы последуете последним новостям, возможно, скоро вылетит, но это политика для вас."
+    },
+    {
+      "start_seconds": 156.37,
+      "end_seconds": 170.65,
+      "text": "So I'm going to have to say to you soon that a lot of you do work in software industries by just a, but even if you're not, just as an interesting rundown, a basic rundown of how these games work.",
+      "translation": "Так что скоро я скажу вам, что многие из вас работают в индустрии программного обеспечения только на а, но даже если вы не являетесь, просто как интересное резюме, базовая схема того, как работают эти игры."
+    },
+    {
+      "start_seconds": 171.01,
+      "end_seconds": 181.65,
+      "text": "So it's essentially, so an individual game is like accounted for like four different people. So you have people like me, a programmer who writes all the codes for the games and such.",
+      "translation": "Так что это по сути, то есть индивидуальная игра, как учётная как четыре разных человека, так что у вас есть такие люди как я, программист, который пишет все коды для игр и так далее."
+    },
+    {
+      "start_seconds": 182.25,
+      "end_seconds": 201.89,
+      "text": "You have the artist who would provide you all the graphics and the animations. You have the mathematician, which, that's the person who provides all for the logics, the chances is of what symbols get appeared, what features get appeared, and they work out that.",
+      "translation": "У вас есть художник, который предоставит вам всю графику и анимацию. У вас есть математик, который, это человек, который предоставляет все для логики, шансы того, какие символы появляются, какие особенности появляются, и они это решают."
+    },
+    {
+      "start_seconds": 202.17,
+      "end_seconds": 218.33,
+      "text": "They finally get the tester, who is the one who looks through game builds and finds bugs and distributes amounts to the correct people to fix. Usually, it is the programmer who gets the most of the bugs, which is not surprising.",
+      "translation": "Они, наконец, получают тестер, который смотрит через игру, и находит жуков и распределяет их как правильные люди. Обычно программист получает больше всего жуков, что не удивительно."
+    },
+    {
+      "start_seconds": 218.33,
+      "end_seconds": 231.45,
+      "text": "But then once all the bugs get sorted out, that game gets sent over to the distributor. Who then finds more bugs, eggs for us to fix? And then once we fix that, we get a finished game, simple enough.",
+      "translation": "Но как только все жуки разберутся, эта игра будет отправлена дистрибьютору. Кто тогда найдет больше жуков, яиц, чтобы мы их починили? И когда мы починим, мы получим законченную игру, достаточно простую."
+    },
+    {
+      "start_seconds": 233.89,
+      "end_seconds": 247.33,
+      "text": "So the kind of unique thing about the gambling games that I work on is that you get different different areas of the industry, where you get different sub areas of the gambling industry.",
+      "translation": "Итак, уникальность игр в азартные игры, над которыми я работаю, заключается в том, что вы получаете различные области индустрии, где вы получаете различные подобия игорной индустрии."
+    },
+    {
+      "start_seconds": 250.75,
+      "end_seconds": 266.69,
+      "text": "For the three main ones, the parent company play tech work on, that I get involved in is online, mobile, and retail.",
+      "translation": "Для трёх главных, материнская компания играет в техническую работу, в которую я ввязываюсь, это онлайн, мобильный и розничный."
+    },
+    {
+      "start_seconds": 267.11,
+      "end_seconds": 289.05,
+      "text": "Retail being the primary one that Silicon and Gaines does. So, retail specifically means working on big machines like these. So these are specifically video about ones which you'll find in like betting shops and casinos either in the UK or around most of the markets we work on in Europe.",
+      "translation": "Розничная торговля, которая является основной, что делают Силикон и Гейнс, означает, что розничная торговля конкретно означает работу с такими крупными машинами, как эти. Так что это конкретное видео о тех, которые вы найдете в магазинах и казино в Великобритании или вокруг большинства рынков, на которых мы работаем в Европе."
+    },
+    {
+      "start_seconds": 290.65,
+      "end_seconds": 305.69,
+      "text": "They have at least two screens but they can go up to four. You have two different kinds. you have the standard definition, which is like 1024, or by 768, and then you have the high definition, which is 1920 by 1080.",
+      "translation": "У них как минимум два экрана, но бывает и четыре. Есть два типа разрешения. Стандартное — примерно 1024 на 768, высокое — 1920 на 1080.",
+      "edited": true
+    },
+    {
+      "start_seconds": 307.21,
+      "end_seconds": 325.01,
+      "text": "And it built basically like Windows-like machines with their own GDKs inside. And we've done it in games to be like this, where you have that we had to account for multiple different screen sizes.",
+      "translation": "И он построен в основном как Windows-подобные машины с их собственными GDK внутри. И мы сделали это в играх, чтобы быть вот так, где у нас есть, что мы должны учитывать несколько различных размеров экрана."
+    },
+    {
+      "start_seconds": 325.35,
+      "end_seconds": 347.35,
+      "text": "So for example, on the very left, you'll see what a standard definition game would look like. And then on the right, you could have a high definition game, but because there are different kinds of machines, it means the very bottom and the very top screens are vastly different resolutions, and we have to account for",
+      "translation": "Так, например, слева вы увидите, как выглядит стандартная игра определения. И затем справа, вы можете иметь игру с высоким определением, но потому что есть различные типы машин, это означает, что самое нижнее и самые верхние экраны очень разные резолюции, и мы должны отвечать за"
+    },
+    {
+      "start_seconds": 347.35,
+      "end_seconds": 360.81,
+      "text": "that. And for UK specifically, the very bottom screen is mainly for input, but for a dual screen, that gets relegated to the main screen, where you see the reels are.",
+      "translation": "И для Великобритании, в частности, самый нижний экран в основном для ввода, но для двойного экрана, который выбрасывается на главный экран, где вы видите катушки."
+    },
+    {
+      "start_seconds": 362.11,
+      "end_seconds": 383.77,
+      "text": "The other system that we work on is TrueServe, so TrueServe is almost entirely exclusive it towards Italy and Norway, and the main difference between Vidiabet and TrueServe is that Vidiabet is mostly client based.",
+      "translation": "Другая система, над которой мы работаем, это TrueServe, так что TrueSernve почти полностью эксклюзивна по отношению к Италии и Норвегии, и главное различие между Vidiabet и TrueSERve в том, что Vidiabe в основном базируется на клиенте."
+    },
+    {
+      "start_seconds": 383.97,
+      "end_seconds": 395.07,
+      "text": "There's a platform that handles multiple teams at once, but with TrueServe, you have every game, it has an underlying server program that communicates with the client.",
+      "translation": "Есть платформа, которая управляет несколькими командами одновременно, но с TrueServe, у вас есть каждая игра, у нее есть основная серверная программа, которая связывается с клиентом."
+    },
+    {
+      "start_seconds": 398.09,
+      "end_seconds": 418.03,
+      "text": "They are almost primarily dual screen and with the same different kind of resolutions, but Norway is kind of interesting in which it has a resolution of like 1680 50 by 1050, which isn't standard, but",
+      "translation": "Они почти в основном двойные экраны и с одними и теми же различными резолюциями, но Норвегия вроде как интересна, в которой она имеет разрешение примерно 1680 50 к 1050, что не стандартно, но"
+    },
+    {
+      "start_seconds": 418.03,
+      "end_seconds": 422.23,
+      "text": "it's a fairly easy one to handle with.",
+      "translation": "С этим довольно просто справиться."
+    },
+    {
+      "start_seconds": 425.31,
+      "end_seconds": 429.85,
+      "text": "So what's the difference between working on a video bear and a TrueSo system?",
+      "translation": "Так какая разница между работой над видео медведя и системой TrueSo?"
+    },
+    {
+      "start_seconds": 432.01,
+      "end_seconds": 449.13,
+      "text": "So what is it with packaging? So with TrueSo game, you have to provide a separate program for the client and a separate program for the server, which can get pretty awkward when you're trying to create like new builds.",
+      "translation": "Так что же с упаковкой? Так что с игрой TrueSo, вы должны предоставить отдельную программу для клиента и отдельную программу для сервера, которая может быть довольно неловкой, когда вы пытаетесь создать как новые конструкции."
+    },
+    {
+      "start_seconds": 449.87,
+      "end_seconds": 471.51,
+      "text": "It's also particularly awkward if you want to... Also with TrueServe games, they have to be uploaded to a server, which is often in a completely different country, which means that you tend to have the fun experience of building a game, then having it uploaded,",
+      "translation": "Это также особенно неловко, если вы хотите... также с играми TrueServe, они должны быть загружены на сервер, который часто находится в совершенно другой стране, что означает, что вы, как правило, имеете весёлый опыт создания игры, а затем загрузить её,"
+    },
+    {
+      "start_seconds": 471.85,
+      "end_seconds": 493.79,
+      "text": "waiting an hour for it to go live, and then realize you have another minor build which requires another additional fix. Yeah, not fun. Compare that to Save Video Bet, which is a which, because you only need to build specifically for the client, you only have to really build one package and that package is",
+      "translation": "Ждать час, пока он не выйдет в эфир, и затем понять, что у вас есть еще одно небольшое здание, которое требует дополнительного исправления. Да, не весело. Сравните это с Cave Video Bet, который, потому что вам нужно построить только специально для клиента, вы должны построить только одну посылку, и эта посылка"
+    },
+    {
+      "start_seconds": 493.79,
+      "end_seconds": 504.15,
+      "text": "also simple enough that the QA team can just upload it directly to the cab without having to deal with the service.",
+      "translation": "Также достаточно просто, что команда QA может просто загрузить его прямо на такси, не имея дела с сервисом."
+    },
+    {
+      "start_seconds": 506.33,
+      "end_seconds": 527.89,
+      "text": "However, server client does have its advantages. One specifically is that because the server and client are separate, That also means that your game logic, which would be on the server, has to be separate from what you're more typically on the client, which is your visual presentation.",
+      "translation": "Однако, клиент сервера имеет свои преимущества. Один из них заключается в том, что, поскольку сервер и клиент отделены друг от друга, это также означает, что ваша логика игры, которая будет на сервере, должна быть отделена от того, что вы обычно делаете на клиенте, что является вашим визуальным представлением."
+    },
+    {
+      "start_seconds": 529.31,
+      "end_seconds": 551.29,
+      "text": "Because of the client side, this can be mixed unless you build your architecture correctly, But if you don't, that could lead to risks, such as if a certain part of your logic has to be delayed because your",
+      "translation": "Из-за клиента, это может быть смешанным, если вы не создадите свою архитектуру правильно, но если вы не сделаете это, это может привести к рискам, например, если определенную часть вашей логики придется отложить, потому что ваша"
+    },
+    {
+      "start_seconds": 551.29,
+      "end_seconds": 567.37,
+      "text": "presentation takes a while to complete, that could lead to some potential risks that a server can avoid because the logic would happen instantly, the presentation can happen as long as it wants.",
+      "translation": "Для завершения презентации потребуется некоторое время, что может привести к некоторым потенциальным рискам, которых сервер может избежать, поскольку логика может произойти мгновенно, представление может происходить столько, сколько ему захочется."
+    },
+    {
+      "start_seconds": 567.99,
+      "end_seconds": 584.21,
+      "text": "Another one is if in the events that you have a player who's playing a game, they're doing a really good run, they're going to look like going to get high paid and then suddenly there's a power failure or a network failure and the game shuts off.",
+      "translation": "Другой вопрос в том, что если в ходе событий у вас есть игрок, играющий в игру, они делают отличную работу, они будут выглядеть так, как будто будут получать высокую зарплату, и вдруг произойдет сбой в подаче энергии, или сбой в сети, и игра отключится."
+    },
+    {
+      "start_seconds": 585.37,
+      "end_seconds": 601.73,
+      "text": "Understandably that player would be very, very angry if he goes to the staff who tells them, sorry, there's nothing we can do, we can't replay the game. And both systems have a way of handling this, fortunately.",
+      "translation": "Понятно, что игрок был бы очень, очень зол, если бы он пошел к сотрудникам, которые говорят им, извините, мы ничего не можем сделать, мы не можем переиграть игру. И обе системы имеют способ справиться с этим, к счастью."
+    },
+    {
+      "start_seconds": 603.33,
+      "end_seconds": 621.69,
+      "text": "But for video bet, there's a flag that gets raised if the system goes down unexpectedly. So that when the system restart, it'll say, that flag will basically say, hey, this game failed unexpectedly, it restarted exactly on this game.",
+      "translation": "Но для видеоспора, есть флаг, который поднимается, если система неожиданно падает. Так что когда система перезапустится, он скажет, что флаг в основном скажет: \"Эй, эта игра неожиданно провалилась, она возобновилась точно на этой игре.\""
+    },
+    {
+      "start_seconds": 621.69,
+      "end_seconds": 628.27,
+      "text": "However, the developer is responsible for replaying basically the game up to that point, right?",
+      "translation": "Однако, разработчик отвечает за повтор игры до этого момента, верно?"
+    },
+    {
+      "start_seconds": 630.17,
+      "end_seconds": 646.61,
+      "text": "There's also the disadvantage in which for the client it's only specific to one machine. Alternatively, when it goes to true serve, the replay system is handled through the server.",
+      "translation": "Есть также недостаток, в котором клиенту он специфичен только для одной машины. В качестве альтернативы, когда дело доходит до истинной службы, система повторного воспроизведения обрабатывается через сервер."
+    },
+    {
+      "start_seconds": 647.39,
+      "end_seconds": 667.93,
+      "text": "Basically, all the developer needs to do is just to tell the server, say, hey, I'm pressing this button, I'm sending this message at this point, to which the server will collect those, and then in the event of a failure, or when it gets to replaying, the server will basically send those messages back to the client, and then the client will handle it accordingly.",
+      "translation": "В общем, разработчику нужно просто сказать серверу, скажем, эй, я нажимаю эту кнопку, я посылаю это сообщение в этот момент, к которому сервер соберет их, и затем в случае отказа, или когда он переиграет, сервер в основном отправит эти сообщения обратно клиенту, и тогда клиент справится с этим соответствующим образом."
+    },
+    {
+      "start_seconds": 669.07,
+      "end_seconds": 686.39,
+      "text": "Also, because it's being handled on a central server, if one If one machine fails, you can just basically go take your card and replay the game on a separate machine, and it will work just as you expect.",
+      "translation": "Кроме того, поскольку он обрабатывается на центральном сервере, если одна машина не работает, вы можете просто взять свою карту и переиграть игру на отдельной машине, и она сработает, как вы и ожидали."
+    },
+    {
+      "start_seconds": 691.72,
+      "end_seconds": 706.46,
+      "text": "So what do developers need to know? And I tend to find this when I go out, whenever I talk to people who aren't part of the industry, they always seem to ask, how do you make the game fair?",
+      "translation": "И что разработчики должны знать? И я обычно нахожу это, когда я выхожу, когда я говорю с людьми, которые не входят в индустрию, они всегда спрашивают, как вы делаете игру справедливой?"
+    },
+    {
+      "start_seconds": 706.62,
+      "end_seconds": 720.38,
+      "text": "How do you make the game fair? Are they completely random and do you how do you make sure that people aren't just going to be losing all their money?",
+      "translation": "Как сделать игру честной? чтобы люди не теряли все свои деньги?"
+    },
+    {
+      "start_seconds": 721.1,
+      "end_seconds": 742.72,
+      "text": "Simple answer is we have to because a lot of the countries we work on have quite strict regulations and thanks to our QA team and also the testing processes through our distributors, we had to abide by those rules.",
+      "translation": "Простой ответ на этот вопрос заключается в том, что многие страны, над которыми мы работаем, имеют довольно строгие правила, и благодаря нашей группе по QA, а также процессам тестирования через наших дистрибьюторов, мы должны были соблюдать эти правила."
+    },
+    {
+      "start_seconds": 744.88,
+      "end_seconds": 757.32,
+      "text": "This can be stuff on how long a game has to play at a minimum time, which for the UK I think it's three seconds for a single spin game and then for the high stakes B2 games it's like 20 seconds.",
+      "translation": "Это может быть материал о том, как долго игра должна играть как минимум, что для Великобритании, я думаю, это три секунды для одной игры, а для высоких ставок B2 это примерно 20 секунд."
+    },
+    {
+      "start_seconds": 758.3,
+      "end_seconds": 770.4,
+      "text": "Another, but the most important one is called the RTP or return to player. Essentially, the most basic way to put this is that it's the ratio between how much gets paid in and how much gets paid out.",
+      "translation": "Другой, но самый важный из них называется RTP или возвращается к игроку. По сути, самый основной способ сказать это соотношение между суммой, которую платят, и суммой, которую получают."
+    },
+    {
+      "start_seconds": 771.28,
+      "end_seconds": 783.38,
+      "text": "If you pay in, if someone pays in over the lifetime of a game like £100, it's expected on average and the RTP is set to 90%.",
+      "translation": "Если вы платите, если кто-то платит в течение жизни игры вроде 100 фунтов, это ожидается в среднем, и RTP установлен на 90%."
+    },
+    {
+      "start_seconds": 783.38,
+      "end_seconds": 800.14,
+      "text": "and then it's expected to return, you're expected to pay back at least 90 pounds. Although with the regulations, it's a kind of, this value is expected over much, much longer periods of time.",
+      "translation": "Хотя с правилами, это своего рода, эта стоимость ожидается в течение гораздо более продолжительных периодов времени."
+    },
+    {
+      "start_seconds": 800.24,
+      "end_seconds": 803.26,
+      "text": "It's usually up to like a million or a billion games.",
+      "translation": "Обычно это как миллион или миллиард игр."
+    },
+    {
+      "start_seconds": 806.34,
+      "end_seconds": 827.86,
+      "text": "And it's pretty important that we actually meet, that we try to meet exactly as close to the RTP as possible, usually to like a hundredth of a percentage because if you go too high, the betting shops and casinos aren't gonna be too happy with you ever paying games.",
+      "translation": "И очень важно, чтобы мы встретились, чтобы мы попытались встретиться как можно ближе к RTP, обычно, чтобы полюбить сотню процентных ставок, потому что если вы пойдёте слишком высоко, магазины и казино не будут слишком довольны тем, что вы когда-либо платите за игры."
+    },
+    {
+      "start_seconds": 827.9,
+      "end_seconds": 833.26,
+      "text": "But if you go too low, it's potentially breaking the law and you'll get the gambling commission coming out the year.",
+      "translation": "Но если вы зайдете слишком низко, это может нарушить закон и вы получите игровую комиссию в этом году."
+    },
+    {
+      "start_seconds": 835.7,
+      "end_seconds": 857.58,
+      "text": "We also had to, but also as a developer, But when you're dealing with multiple regions, you have to deal with multiple different regions. Because unlike the online and web gaming market, retail market has pretty strict rules when it comes to those which differ between country to country, along with",
+      "translation": "Мы также должны были, но также как разработчик, но когда вы имеете дело с несколькими регионами, вы должны иметь дело с множеством различных регионов. Потому что в отличие от интернет- и интернет-игорного рынка, розничный рынок имеет довольно строгие правила, когда речь идет о тех, которые отличаются от страны к стране, а также о том, что в разных странах."
+    },
+    {
+      "start_seconds": 857.58,
+      "end_seconds": 867.84,
+      "text": "it's not as simple as just changing the text to a different language. Some games will have a completely different user interfaces.",
+      "translation": "Это не так просто, как просто изменить текст на другой язык. Некоторые игры будут иметь совершенно разные интерфейсы пользователей."
+    },
+    {
+      "start_seconds": 867.84,
+      "end_seconds": 878.88,
+      "text": "So, as you can see in this example, the top one is the Fortune 5 for the UK game market, but below it is what the same game would look like for Denmark.",
+      "translation": "Итак, как вы можете видеть в этом примере, верхняя из них - Fortune 5 для британского рынка игр, но ниже, чем та же самая игра будет выглядеть для Дании."
+    },
+    {
+      "start_seconds": 882.54,
+      "end_seconds": 896.76,
+      "text": "And as you can also notice with Denmark, there's also additional features which aren't specifically be specific to regulation, required for regulation, but it's usually preferred for the market.",
+      "translation": "И, как вы также можете заметить с Данией, есть и дополнительные элементы, которые не являются конкретными для регулирования, которые требуются для регулирования, но обычно они предпочтительны для рынка."
+    },
+    {
+      "start_seconds": 900.78,
+      "end_seconds": 922.76,
+      "text": "There are also regulations specifically, with what I said before, like minimum game time, how much games paid out, how much you get to pay it out over a spend period of time, what the RTPs are, and sometimes even completely different into betting amounts, which will also require completely",
+      "translation": "Также существуют правила, с тем, что я сказал раньше, например, минимально время игры, сколько игры оплачено, сколько вы получите, чтобы заплатить за время расходов, что представляют собой RTP, а иногда даже полностью отличается от суммы ставки, что также потребует полностью"
+    },
+    {
+      "start_seconds": 922.76,
+      "end_seconds": 923.88,
+      "text": "different masks as well.",
+      "translation": "И другие маски тоже."
+    },
+    {
+      "start_seconds": 929.84,
+      "end_seconds": 943.9,
+      "text": "So this is what it's like now for the retail market, but it's caused a kind of a question of what's happening in for the future, and a lot of this, and for play tech, this is specifically what's called G-PASS, or Game Play as a Service.",
+      "translation": "Так вот каково это сейчас для розничного рынка, но это вызвало своего рода вопрос о том, что происходит в будущем, и многое из этого, и для игровых технологий, это именно то, что называется G-PASS, или Game Play как сервис."
+    },
+    {
+      "start_seconds": 943.9,
+      "end_seconds": 956.7,
+      "text": "this. So essentially the idea of it, the idea of G-PASS is to basically take a game from one system and have it be played almost entirely the same on another system.",
+      "translation": "По сути, идея G-PASS заключается в том, чтобы взять игру из одной системы и сделать её практически полностью одинаковой в другой системе."
+    },
+    {
+      "start_seconds": 956.9,
+      "end_seconds": 966.52,
+      "text": "So you can play your game on a retail machine and then you can play the exact, play, continue playing on your exact same account on a website or on a mobile device.",
+      "translation": "Так что вы можете играть в игру на розничной машине и затем вы можете играть точно, играть, продолжать играть на вашем точно таком же аккаунте на сайте или на мобильном устройстве."
+    },
+    {
+      "start_seconds": 968.84,
+      "end_seconds": 988.92,
+      "text": "This is usually done through HTML5, which being a C++ developer is kind of gets fun at some times, just trying to deal with completely different compilers and different errors and how things work.",
+      "translation": "Обычно для этого используют HTML5. Мне как разработчику на C++ порой интересно разбираться в совершенно других компиляторах, ошибках и принципах работы.",
+      "edited": true
+    },
+    {
+      "start_seconds": 989.76,
+      "end_seconds": 1004.38,
+      "text": "Although it does have an additional benefit in which you do get, excuse me, developers developers who mostly work on online and mobile games, had to understand how the retail market works and seeing how completely different it is, and vice versa.",
+      "translation": "Хотя у него есть дополнительные преимущества, которые вы получаете, извините меня, разработчики, которые в основном работают в онлайн-и мобильных играх, должны были понять, как работает розничный рынок, и видеть, насколько он отличается, и наоборот."
+    },
+    {
+      "start_seconds": 1013.11,
+      "end_seconds": 1016.22,
+      "text": "It's particularly fun seeing online developer are going,",
+      "translation": "Особенно забавно видеть онлайн-разработчика,"
+    },
+    {
+      "start_seconds": 1018.28,
+      "end_seconds": 1037.28,
+      "text": "working on a retail game for a market that's non-UK and then getting a whole load of bugs back saying, wait, we need to do all this, is what do you need to do when you have to, what do you do as a retail developer when you have to deal with these many regulations?",
+      "translation": "Работая над розничной игрой для рынка, который не в Соединенном Королевстве, а потом получаешь целую кучу жуков, говорящих, подождите, мы должны сделать все это, что вы должны делать, когда вы должны, что вы делаете, как розничный разработчик, когда вам приходится иметь дело с этим множеством правил?"
+    },
+    {
+      "start_seconds": 1037.7,
+      "end_seconds": 1047.98,
+      "text": "And the honest answer is most of the time we usually have a, well, we usually have to build a completely separate bill, because there's too many changes to handle in just one specific bill.",
+      "translation": "И честный ответ в том, что в большинстве случаев у нас обычно есть, ну, обычно нам приходится создавать совершенно отдельный законопроект, потому что слишком много изменений, чтобы уладить только один конкретный законопроект."
+    },
+    {
+      "start_seconds": 1053.57,
+      "end_seconds": 1059.45,
+      "text": "So that's kind of mostly what I've had to speak about, so thank you for listening.",
+      "translation": "Так что это в основном то, о чем я должен был говорить, так что спасибо, что выслушал."
+    },
+    {
+      "start_seconds": 1085.82,
+      "end_seconds": 1089.52,
+      "text": "Unfortunately I wouldn't be able to, I don't think I would be allowed to say that on camera.",
+      "translation": "К сожалению, я не смогу, я не думаю, что мне позволено говорить это на камеру."
+    },
+    {
+      "start_seconds": 1092.2,
+      "end_seconds": 1111.38,
+      "text": "I think, I mean although I kind of will say is that a lot of the random inputs is kind of of my control, particularly for both video about intruserve, it's mostly handled by the internal machines API in which we just get given the random numbers.",
+      "translation": "Я думаю, хотя я вроде как скажу, что много случайных входных данных - это своего рода мой контроль, особенно для обоих видео о входе в систему, они в основном обрабатываются внутренними машинами API, в которых мы получаем случайные числа."
+    },
+    {
+      "start_seconds": 1114.92,
+      "end_seconds": 1125.56,
+      "text": "All we have to focus on is how we actually process those random numbers. I think it comes primarily from audience questions. That's where it comes from, random numbers.",
+      "translation": "Всё, что нам нужно сфокусироваться на том, как мы на самом деле обрабатываем эти случайные числа. Я думаю, это происходит главным образом из вопросов аудитории. Вот откуда они берутся, случайные числа."
+    },
+    {
+      "start_seconds": 1126.06,
+      "end_seconds": 1136.96,
+      "text": "All right. I think that's all the time we have if you have any questions for Tim, please I'm sure he'd be happy to answer them outside, so we have a pretty tight time frame for our next talk So we'll get started on that one.",
+      "translation": "Ладно, я думаю, это все время, что у нас есть, если у вас есть какие-то вопросы к Тиму, пожалуйста, я уверена, что он будет рад ответить на них снаружи, так что у нас довольно сжатые сроки для нашего следующего разговора, так что мы начнем с этого."
+    },
+    {
+      "start_seconds": 1137.04,
+      "end_seconds": 1139.32,
+      "text": "Thank you very much for your attention. Let's give him another round of applause",
+      "translation": "Большое спасибо за ваше внимание."
+    }
+  ],
+  "translation_model": "opus-mt-en-ru-ctranslate2-int8",
+  "translation_revision": "9ae164a637a7e380d3e09768899c886af9925afe"
+}

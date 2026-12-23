@@ -5,6 +5,7 @@ import { poker, variantName } from './poker.js';
 import { cs2, casino, pipeline } from './explore.js';
 import { attribution, hostedEngine, localEngine } from './evidence.js';
 import { origin, streams } from './streams.js';
+import { speech, speechLabel } from './speech.js';
 
 const tabs = {
   poker: t('Покер', 'Poker'),
@@ -53,8 +54,8 @@ async function render() {
   document.onkeydown = null;
   dialog.close();
   const [key, id, topic] = location.hash.substring(1).split('/');
-  const tab = Object.hasOwn(tabs, key) ? key : key === 'sources' ? 'sources' : 'poker';
-  document.title = 'RiverScope · ' + (tabs[tab] || t('Источники', 'Sources'));
+  const tab = key === 'speech' ? 'live' : Object.hasOwn(tabs, key) ? key : key === 'sources' ? 'sources' : 'poker';
+  document.title = 'RiverScope · ' + (key === 'speech' ? speechLabel : tabs[tab] || t('Источники', 'Sources'));
   document.querySelectorAll('nav a').forEach((a) => {
     if (a.hash === '#' + tab) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -73,7 +74,7 @@ async function render() {
           ? null
           : await dataset(tab);
     if (ticket !== revision) return;
-    const release = mediaPages[tab](data, id, topic);
+    const release = key === 'speech' ? speech(id) : mediaPages[tab](data, id, topic);
     if (tab === 'pipeline') {
       const disconnect = sourceHealth();
       cleanup = () => {
@@ -160,9 +161,11 @@ function sources() {
    ru
      ? `<h2>Конфиденциальность</h2>
  <p>Когда вы задаёте вопрос модели на сайте, RiverScope отправляет его на свой сервер в Render. Модель работает там же. Приложение не записывает текст вопроса в журнал и не передаёт его сторонним API. В локальной версии вопросы обрабатываются на вашем компьютере. RiverScope не использует аналитические сервисы и файлы cookie для отслеживания. Хостинг обрабатывает технические данные запросов, в том числе IP-адреса. При просмотре превью в разделе «Эфиры» площадка может получить ваш IP-адрес. Ссылки открываются на сайтах площадок.</p>
+ <p>В разделе <a class="source" href="#speech">«Речь с таймкодами»</a> представлены автоматические расшифровки открытых записей. Авторы и лицензии указаны у плеера. При воспроизведении браузер запрашивает аудио у media.ccc.de и его зеркал, которые могут получить ваш IP-адрес.</p>
  <p>Используя функции YouTube, вы принимаете ${link('https://www.youtube.com/t/terms', 'условия YouTube')}. Подробнее о защите данных читайте в политиках ${link('https://policies.google.com/privacy', 'Google')} и ${link('https://kick.com/privacy-policy', 'Kick')}.</p>
  <p>Для исправления или удаления данных ${link('https://github.com/troyanoff97/riverscope-engine/issues', 'создайте обращение на GitHub')}. Не указывайте в нём личные данные.</p>`
      : `<h2>Privacy</h2><p>When you ask the model a question on the public site, RiverScope sends it to its server on Render. The model runs on that server. The app does not log question text or forward it to third-party APIs. The local edition processes questions on your computer. RiverScope uses no tracking cookies or analytics. The site host processes technical request data such as IP addresses. Opening Streams may load thumbnails from the original provider and send your IP address to that provider. External links take you to the platform’s own site.</p>
+ <p><a class="source" href="#speech">Timestamped speech</a> uses automatic transcripts of openly licensed recordings. See the player for credits and licenses. During playback the browser requests audio from media.ccc.de and its mirrors, which may receive your IP address.</p>
  <p>By using the YouTube features, you agree to the ${link('https://www.youtube.com/t/terms', 'YouTube Terms of Service')}. See the ${link('https://policies.google.com/privacy', 'Google Privacy Policy')} and ${link('https://kick.com/privacy-policy', 'Kick privacy policy')}.</p>
  <p>For corrections or removal requests, ${link('https://github.com/troyanoff97/riverscope-engine/issues', 'open an issue')} without including private information.</p>`
  }</div>`;

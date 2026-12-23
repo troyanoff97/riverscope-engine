@@ -5,8 +5,9 @@ import { searchFeed } from './feed-search.js';
 export const localEngine = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
 
 export const hostedEngine = location.hostname === 'troyanoff97.github.io';
+export const hostedOrigin = 'https://riverscope-collector.onrender.com';
 
-function clock(seconds) {
+export function clock(seconds) {
   const parts = [Math.floor(seconds / 60), Math.floor(seconds % 60)];
   return parts.map((n) => String(n).padStart(2, '0')).join(':');
 }
@@ -40,9 +41,9 @@ function results(data, question) {
   const { mode, sources: docs, model, elapsed_ms: ms } = data;
   if (!docs.length && /сказа|говори|субтитр|said|captions?/i.test(question)) {
     return `<p class="note">${t(
-      'В метаданных нет речи из видео. Для такого запроса нужны подходящие субтитры в локальном архиве.',
-      'Metadata does not contain speech. A matching caption file is needed in the local archive.',
-    )}</p>`;
+      'Для расшифровки конкретного эфира нужен исходный звук или субтитры. Попробуйте поиск по ',
+      'This stream needs source audio or captions for speech search. Try the ',
+    )}<a class="source" href="#speech">${t('открытым записям', 'published transcripts')}</a>.</p>`;
   }
   if (!docs.length) return `<p class="note">${t(
     'В доступных источниках совпадений нет. Попробуйте имя канала или слово из названия.',
@@ -100,16 +101,7 @@ export function evidenceBox(host, feed, topic, mature, signal, origin) {
     <div class="ask-examples"></div>
     <div class="feed-reply" role="status"></div>
   </form>`;
-  const form = $('form', host), input = $('input', form), reply = $('.feed-reply', form);
-  const submit = $('button[type=submit]', form);
-  let request;
-  function cancel() {
-    request?.abort();
-    submit.disabled = false;
-    reply.replaceChildren();
-    input.setCustomValidity('');
-  }
-  const examples = $('.ask-examples', form);
+  const examples = $('.ask-examples', host);
   function updateExamples(expired = false) {
     const prompts = [];
     const live = !expired && !feed.offline && (!feed.items || feed.items.some((x) => x.live));
@@ -131,10 +123,26 @@ export function evidenceBox(host, feed, topic, mature, signal, origin) {
   if (!feed.items) host.addEventListener('feedready', () => updateExamples(), { once: true, signal });
   host.addEventListener('liveexpired', () => {
     updateExamples(true);
-    const summary = $('[data-snapshot]', reply);
+    const summary = $('[data-snapshot]', host);
     if (summary) summary.textContent = summary.dataset.snapshot;
   }, { once: true, signal });
-  examples.onclick = (event) => {
+  bindQuestion(host, {
+    signal, feed, endpoint: localEngine ? 'api/ask' : origin + '/v1/ask',
+    scope: { domain: 'streams', provider, topic, mature }, render: results,
+  });
+}
+
+export function bindQuestion(host, { signal, endpoint, scope, render, feed }) {
+  const form = $('form', host), input = $('input', form), reply = $('.feed-reply', form);
+  const submit = $('button[type=submit]', form);
+  let request;
+  function cancel() {
+    request?.abort();
+    submit.disabled = false;
+    reply.replaceChildren();
+    input.setCustomValidity('');
+  }
+  $('.ask-examples', form).onclick = (event) => {
     if (!event.target.matches('button')) return;
     cancel();
     input.value = event.target.textContent;
@@ -149,7 +157,8 @@ export function evidenceBox(host, feed, topic, mature, signal, origin) {
       input.reportValidity();
       return;
     }
-    const browserResults = () => results({ sources: searchFeed(feed, topic, question, { mature }) }, question);
+    const matches = () => searchFeed(feed, scope.topic, question, { mature: scope.mature });
+    const browserResults = () => results({ sources: matches() }, question);
     if (!hostedEngine && !localEngine) {
       reply.innerHTML = browserResults();
       return;
@@ -167,12 +176,12 @@ export function evidenceBox(host, feed, topic, mature, signal, origin) {
       input.focus();
     };
     const timeout = AbortSignal.timeout(hostedEngine ? 85000 : 40000);
-    if (hostedEngine) {
+    if (hostedEngine && feed) {
       const preview = document.createElement('div');
       reply.append(preview);
       const showMatches = () => {
         if (stop.aborted || !preview.isConnected) return;
-        const docs = searchFeed(feed, topic, question, { mature });
+        const docs = matches();
         if (docs.length) preview.innerHTML = results({ sources: docs }, question);
       };
       if (feed.items) showMatches();
@@ -180,17 +189,17 @@ export function evidenceBox(host, feed, topic, mature, signal, origin) {
     }
     let limited = false;
     try {
-      const response = await fetch(localEngine ? 'api/ask' : origin + '/v1/ask', {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.any([stop, timeout]),
         redirect: 'error',
-        body: JSON.stringify({ domain: 'streams', provider, topic, question, mature, locale: t('ru', 'en') }),
+        body: JSON.stringify({ ...scope, question, locale: t('ru', 'en') }),
       });
       limited = response.status === 429;
       if (!response.ok) throw Error();
       const data = await response.json();
-      if (!stop.aborted) reply.innerHTML = results(data, question);
+      if (!stop.aborted) reply.innerHTML = render(data, question);
     } catch {
       if (stop.aborted) return;
       const message = limited ? t('Лимит запросов исчерпан. Повторите позже.', 'Rate limit reached. Try again later.')
@@ -198,7 +207,7 @@ export function evidenceBox(host, feed, topic, mature, signal, origin) {
         : localEngine ? t('Не удалось получить ответ от локального сервера.', 'Local engine unavailable.')
         : t('Сервер RAG временно недоступен.', 'The RAG service is temporarily unavailable.');
       reply.innerHTML = `<p class="ask-error">${message}</p>`;
-      if (hostedEngine && feed.items) reply.insertAdjacentHTML('beforeend', browserResults());
+      if (hostedEngine && feed?.items) reply.insertAdjacentHTML('beforeend', browserResults());
     } finally {
       if (!stop.aborted) submit.disabled = false;
     }

@@ -12,12 +12,12 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "questions": {
       "ru": [
-        "Что спикер сказал про игровые автоматы?",
-        "Какой язык программирования упомянул автор?"
+        "Сколько экранов у игрового автомата?",
+        "Что спикер сказал о C++?"
       ],
       "en": [
-        "What did the speaker say about slot machines?",
-        "Which programming language did he mention?"
+        "How many screens can a slot machine have?",
+        "What did the speaker say about C++?"
       ]
     }
   },

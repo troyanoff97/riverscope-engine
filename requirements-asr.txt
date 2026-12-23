@@ -2,3 +2,4 @@
 av==16.1.0
 faster-whisper==1.2.1
 ctranslate2==4.9.4
+sentencepiece==0.2.1
