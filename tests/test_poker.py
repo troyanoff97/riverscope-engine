@@ -133,3 +133,13 @@ def test_repeated_room_key_keeps_different_plays_retrievable(tmp_path):
     assert ids == ["ipn-12345678", "ipn-12345678-at-0-1"]
     assert poker.replay(index, archive, ids[0])["steps"][-1]["board"][0] == "7s"
     assert poker.replay(index, archive, ids[1])["steps"][-1]["board"][0] == "Js"
+
+
+def test_online_hand_without_settlement_does_not_invent_a_winner():
+    partial = _record(1).partition("\n")[2].replace(", 'p2 cbr 2', 'p1 f'", "")
+    hand = poker._render(partial.encode(), "ipn-12345678", "iPoker Network")
+    assert hand["steps"][-1]["board"] == ["7s", "5h", "Ts"]
+    assert "before settlement" in hand["steps"][-1]["action"]
+    assert hand["winner"] is None
+    with pytest.raises(ValueError, match="Incomplete replay"):
+        poker._render(partial.encode(), "wsop-1", poker.WSOP)

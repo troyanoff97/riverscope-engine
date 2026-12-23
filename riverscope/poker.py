@@ -88,6 +88,7 @@ def _render(raw, hand_id, event):
     cards = [[] for _ in names]
     cursor = 0
     previous_street = 0
+    payouts = []
     for state, applied in hh.state_actions:
         if applied is None:
             operation_count = len(state.operations)
@@ -125,17 +126,21 @@ def _render(raw, hand_id, event):
         )
         operation_count, bets = len(state.operations), list(state.bets)
 
-    if state.status or cursor != len(actions) or not steps:
+    if (is_wsop and state.status) or cursor != len(actions) or not steps:
         raise ValueError(f"Incomplete replay: {hand_id}")
     if is_wsop and state.stacks != hh.finishing_stacks:
         raise ValueError(f"Final stack mismatch: {hand_id}")
     winners = [names[op.player_index] for op in payouts]
-    winner = " / ".join(dict.fromkeys(winners))
+    winner = " / ".join(dict.fromkeys(winners)) or None
     best = None
     if len(payouts) == 1 and hh.variant == "FR" and any(" sm" in a for a in actions):
         best = state.get_hand(payouts[0].player_index, 0, 0)
     number = hh.hand if hh.hand is not None else hand_id
-    steps[-1]["action"] += " · " + winner + (" wins" if len(winners) == 1 else " split the pot")
+    if winner:
+        steps[-1]["action"] += " · " + winner + (" wins" if len(winners) == 1 else " split the pot")
+    else:
+        # Some online histories end after the river card, before any payout.
+        steps[-1]["action"] += " · Source ends before settlement"
     return {
         "id": hand_id,
         "number": number,

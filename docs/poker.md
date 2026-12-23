@@ -30,23 +30,28 @@ Use separate databases for the two versions. The small snapshot's records are al
 
 ## Full run
 
-The [published counters](../web/data/poker.json) come from 108 committed batches on an Apple M1 with 8 GiB of RAM. DuckDB used two threads and a 480 MB memory limit. The batch and deduplication timers totaled 266.903 seconds in this run. Download speed depends on the network.
+The [published counters](../web/data/poker.json) come from 108 committed batches on an Apple M1 with 8 GiB of RAM. DuckDB used two threads and a 480 MB memory limit. The batch and deduplication timers totaled 280.678 seconds across the import and collision reconciliation. Download speed depends on the network.
 
 | V2 measure | Count |
 | --- | ---: |
 | Records scanned | 21,616,175 |
 | Distinct hand IDs | 21,615,775 |
-| Repeated occurrences | 400 |
+| Reused source keys | 147 |
+| Additional occurrences retained | 400 |
 | Unique hands without a source number | 133 |
 | Rejected records | 0 |
 | Verified public replays | 83 |
+
+**All 400 additional records remain searchable.** In the iPoker logs, 147 source keys appear more than once. All 400 additional occurrences differ from the first record in time, and 399 also differ in actions. The underlying ZIP remains unchanged. A second scan compared the raw TOML fields of each repeated occurrence to the first record under its key.
+
+For example, searching `ipn-3406831608` returns a five-player hand with a four-chip gross pot and a six-player hand with a 4.50 gross pot. The first keeps its source ID. The other uses `ipn-3406831608-at-14843-445`, where the suffix points to the zero-based ZIP member and section. The `hands` table stores the first occurrence, `repeated` stores the alternatives and the `occurrences` view exposes both. Each ID works with the replay endpoint. Eleven of the additional histories end before settlement. Their replays return the last observed pot and a null winner. The public tournament export requires a complete result for every hand.
 
 The archive labels 8,298,718 records as PokerStars and 3,092,698 as PartyPoker. The [source description](https://zenodo.org/records/13997158) reverses these two totals. The importer uses the room code of each file. An independent check compared the labels against the records' venue fields.
 
 ## What the counts measure
 
 - **Rows** counts source hands before deduplication. V2 declares 21,605,687 online hands plus 10,088 other records. A zero-byte Full Tilt Poker file contributes one empty member and zero hands.
-- **Unique** counts distinct event or room IDs after parsing. A Pluribus hand number is local to a session, so its key includes the session. If an online hand has no source ID, the importer hashes the section contents without the file-local sequence number. For a repeated ID the first archive position wins.
+- **Unique** counts distinct event or room IDs after parsing. A Pluribus hand number is local to a session, so its key includes the session. If an online hand has no source ID, the importer hashes the section contents without the file-local sequence number. A reused source ID contributes one key to the unique count. The occurrence view retains every record.
 - **Rejected** counts unrecognized HandHQ records. The importer checks section boundaries, the variant, the action list and the number of seats. It projects searchable fields from this pinned, line-oriented PHHS export. Each published WSOP replay also undergoes a full PokerKit simulation and reconciliation with its recorded final chip stacks.
 - **Seconds** measures active batch ingestion and duplicate detection across committed batches. Network transfer, checksum validation, the final verification of the WSOP games and web export are separate. The unit is elapsed time. It does not measure external API throughput.
 
@@ -60,6 +65,7 @@ index = Path("data/poker.duckdb")
 archive = Path("data/phh-v2.zip")
 print(search(index, "PokerStars river As showdown", limit=3))
 print(search(index, "WSOP hand 85"))
+print(search(index, "ipn-3406831608"))
 final = replay(index, archive, "wsop-85")
 print(final["winner"], final["pot"], final["winning_low"])
 ```
