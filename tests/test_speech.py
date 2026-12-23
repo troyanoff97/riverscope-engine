@@ -66,3 +66,15 @@ def test_published_assets(name):
     if name == "godot":
         hits = speech.search(hosted.EXPORTS, name, "Что говорили про память?", False)
         assert any("memory leak" in d["text"] for d in hits)
+
+
+def test_unrelated_passages_cannot_win_on_a_single_word():
+    for question in (
+        "Что говорили про выборы президента в 1820 году?",
+        "Есть ли здесь фраза supernovax925?",
+        "В чем разница между C++ и Паскалем?",
+    ):
+        for recording in ("casino", "godot"):
+            assert not speech.search(hosted.EXPORTS, recording, question, True)
+    hits = speech.search(hosted.EXPORTS, "godot", "Зачем нужен пул объектов?", False)
+    assert hits and all("object pooling" in hit["text"] for hit in hits)

@@ -14,8 +14,9 @@ _QUESTION_WORDS = """
 расскажи рассказывает говорили сказано сообщает упоминается говорил упомянул спикер спикера автор
 лектор докладчик презентации докладе записи каком этот это чем зачем почему сколько
 какая каких какие какую где кто проблема проблемы возникли может быть можно ли как называется
-его ему её там том для на про the can could he she say mention about talks does speaker discuss
-tell us was were have many how talk problems did their when why there they does mentioned
+здесь фраза фразу между разницу разница нужен нужна нужно были был было упомянули говорится расскажет расскажите возникает возникла
+его ему ее там том для на про the can could he she say mention about talks does speaker discuss
+tell us was were have many how talk problems occurred happens happen happened explain mentions kind difference between phrase question did their when why there they does mentioned
 """
 STOP = streams.FILLER | set(_QUESTION_WORDS.split())
 
@@ -33,6 +34,8 @@ def terms(question):
             continue
         if len(word) > 4:
             word = re.sub(r"(ами|ями|ого|ому|ах|ях|ов|ей|ам|ом|ы|а|е|и|у|я|ь)$", "", word)
+        if len(word) >= 5 and word.isascii() and word.endswith("s") and not word.endswith("ss"):
+            word = word[:-1]
         words.append(word)
     return list(dict.fromkeys(words))
 
@@ -92,7 +95,18 @@ def search(root, recording, question, mature):
         exact = [d for d in results if pattern.search(d["text"] + " " + d.get("translation", ""))]
         if exact:
             return exact[:3]
-    return results[:3]
+
+    # BM25 ranks even a single coincidental word. For multi-term questions
+    # require a majority in the same passage and retain the best coverage.
+    def coverage(doc):
+        words = tokens(doc["text"] + " " + doc.get("translation", ""))
+        return sum(any(w.startswith(key) for w in words) for key in keys)
+
+    scores = [coverage(doc) for doc in results]
+    best = max(scores, default=0)
+    if best * 2 <= len(keys):
+        return []
+    return [doc for doc, score in zip(results, scores, strict=True) if score == best][:3]
 
 
 def answer(body, docs):
