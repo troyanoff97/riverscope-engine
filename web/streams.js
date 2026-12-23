@@ -2,6 +2,7 @@ import { $, main, esc, safe, title, link, ico } from './base.js';
 import { locale, t } from './i18n.js';
 import { evidenceBox, hostedEngine, hostedOrigin, localEngine } from './evidence.js';
 import { speechLabel } from './speech.js';
+import { watchLabel } from './watch.js';
 
 export const origin = localEngine ? 'http://' + location.hostname + ':8080' : hostedOrigin;
 export const platforms = { kick: 'Kick', youtube: 'YouTube' };
@@ -70,7 +71,8 @@ export function streams(_data, id, selectedTopic) {
         'Задайте вопрос о трансляциях Kick или о видео и эфирах YouTube.',
         'Ask about Kick streams or YouTube uploads and live streams.',
       ),
-      `<a class="source radio-link" href="#speech/live">${ico('live')}${t('Радио NOAA', 'NOAA Radio')}</a>
+      `<a class="source radio-link" href="#speech/watch">${ico('pipeline')}${watchLabel}</a>
+       <a class="source radio-link" href="#speech/live">${ico('live')}${t('Радио NOAA', 'NOAA Radio')}</a>
        <a id="speech-link" class="source" href="#speech">${ico('sound')}${speechLabel}</a>
        <label class="select"><select id="topic" aria-label="${t('Тема', 'Topic')}">${Object.entries(
         topics,

@@ -13,7 +13,7 @@ flowchart LR
     K[Kick API] --> G[Go collector]
     Y[YouTube channel feeds] --> G
     G -->|Current selection| P[Immediate browser matches]
-    W[GitHub Actions] -->|Refresh every 30 min| G
+    W[GitHub Actions] -->|Refresh every 10 min| G
     G -->|Validated snapshots| S[(In-memory FTS5)]
     W -->|Whisper + translation| D[Published speech corpus]
     D --> R[Filtered retrieval]
@@ -36,7 +36,7 @@ curl --max-time 105 -fsS https://riverscope-collector.onrender.com/v1/ask \
 
 Switch to `{"question":"What did PokerStars publish?","domain":"streams","provider":"youtube","topic":"poker","locale":"en"}` for YouTube. The archive also accepts `{"question":"Кто выиграл раздачу WSOP 85?","domain":"archive"}`. The public archive searches the exact 83 hands, 28 round excerpts and 89 monthly reports in the website exports. Each archive citation includes a deep link to the corresponding hand, round or month.
 
-The [scheduled workflow](https://github.com/troyanoff97/riverscope-collector/actions/workflows/refresh.yml) requests an indexing cycle twice an hour. It checks model readiness, feed age and counts for CS2, poker and casino on both platforms. At minute 09 an additional discovery step looks for live broadcasts in all three categories. At minute 39 the worker rechecks existing candidates and channel uploads. The summary shows the data source, item counts, live counts and UTC timestamps. The process also checks for updates every five minutes while awake. Each cycle checks Kick and YouTube. The Go cache retains Atom results for fifteen minutes and API-verified YouTube results for five minutes. Interactive queries can refresh Kick after 90 seconds. The site requires an explicit age confirmation before showing casino results or using them in an answer.
+The [scheduled workflow](https://github.com/troyanoff97/riverscope-collector/actions/workflows/refresh.yml) requests an indexing cycle every ten minutes. It checks model readiness, feed age and counts for CS2, poker and casino on both platforms. At minute 09 an additional discovery step looks for live broadcasts in all three categories. The remaining cycles recheck existing candidates and channel uploads. A [broadcast permission scan](watch.md) checks poker and casino simulcasts on both platforms. Every six hours, the scheduler requests an additional search for YouTube CC videos. The summary shows the data source, item counts, live counts and UTC timestamps. The process also checks for updates every five minutes while awake. Each cycle checks Kick and YouTube. The Go cache retains Atom results for fifteen minutes and API-verified YouTube results for five minutes. Interactive queries can refresh Kick after 90 seconds. The site requires an explicit age confirmation before showing casino results or using them in an answer.
 
 ## Verify an iGaming chapter
 

@@ -1,5 +1,6 @@
 import { $, main, dataset, title, ico, link, safe, num, esc } from './base.js';
 import { t } from './i18n.js';
+import { watch, watchLabel } from './watch.js';
 import { bindQuestion, clock, hostedEngine, hostedOrigin } from './evidence.js';
 
 export const speechLabel = t('Речь с таймкодами', 'Timestamped speech');
@@ -37,7 +38,8 @@ function quotes(data, recording) {
 }
 
 function ask(recording) {
-  const live = recording.id === 'live';
+  const monitoring = recording.id === 'watch';
+  const live = monitoring || recording.id === 'live';
   const wpt = recording.id === 'wpt';
   const placeholder = live ? t('О чём говорили?', 'Ask about recent passages')
     : wpt ? t('Вопрос о раздаче', 'Ask about this hand') : t('О чём говорил спикер?', 'What did the speaker say?');
@@ -50,7 +52,10 @@ function ask(recording) {
     <div class="ask-heading"><label for="speech-question"><span class="rag-mark">${ico('layers', 15)} RAG</span>
       ${live ? t('Вопрос по эфиру', 'Ask about the broadcast') :
         wpt ? t('Вопрос по раздаче', 'Ask about the hand') : t('Вопрос по записи', 'Ask about the recording')}</label></div>
-    <p class="ask-help">${live ? t(
+    <p class="ask-help">${monitoring ? t(
+      'Распознаём речь на английском. Для поиска подойдут английские слова и русские игровые термины.',
+      'We transcribe English speech. Search using English keywords.',
+    ) : live ? t(
       'Ищем в последних 15 минутах эфира. Цитаты на английском. Для точного поиска попробуйте wind или temperature.',
       'Search the last 15 minutes of speech. Answers quote the original English. Try wind or temperature.',
     ) : wpt ? t(
@@ -184,23 +189,67 @@ const stationPage = station => 'https://bemidjiwx.org/youtube-livestreams.php#' 
 
 function timestamp(segment) {
   const start = new Date(segment.start_at), end = new Date(segment.end_at);
-  if (!(end > start) || typeof segment.text !== 'string' || !segment.text) throw Error('Invalid radio segment');
+  if (!(end > start) || typeof segment.text !== 'string' || !segment.text) throw Error('Invalid speech segment');
   const iso = start.toISOString();
   return `<time datetime="${iso}">${iso.slice(0, 10)} · ${iso.slice(11, 19)}–${end.toISOString().slice(11, 19)} UTC</time>`;
 }
 
-function radioAnswer(data, station) {
+function liveAnswer(data, { station, stream }) {
   if (!data.sources.length) return `<p class="note">${t('В последних фрагментах совпадений нет.', 'No matches in recent passages.')}</p>`;
   const credit = data.mode === 'hosted model · extractive' ? esc(data.model)
     : t('Поиск по индексу без модели', 'Index results without model selection');
-  return `<p class="note">${credit} · ${station}</p><ol>${data.sources.map((doc, i) => {
+  return `<p class="note">${credit} · ${esc(stream ? stream.channel : station)}</p><ol>${data.sources.map((doc, i) => {
     const youtube = youtubeWatch.test(doc.source);
-    if (doc.kind !== 'radio' || doc.station !== station || (!youtube && doc.source !== stationPage(station)))
-      throw Error('Invalid radio reference');
+    const matches = stream
+      ? doc.kind === 'watch' && doc.stream_id === stream.id && doc.source === stream.source
+      : doc.kind === 'radio' && doc.station === station && (youtube || doc.source === stationPage(station));
+    if (!matches) throw Error('Invalid speech reference');
     return `<li><span class="ref-number">[${i + 1}]</span><div>
       <p lang="en">${esc(doc.text)}</p><div class="speech-links">${timestamp(doc)}
-      ${link(doc.source, youtube ? 'YouTube' : 'Bemidji WX')}</div></div></li>`;
+      ${link(doc.source, youtube ? 'YouTube' : stream ? 'Kick' : 'Bemidji WX')}</div></div></li>`;
   }).join('')}</ol>`;
+}
+
+function showPassages(cues, segments) {
+  const rows = segments.slice().reverse().map(doc =>
+    `<div>${timestamp(doc)}<p lang="en">${esc(doc.text)}</p></div>`,
+  ).join('') || `<p class="empty">${t('Пока нет фрагментов.', 'No passages yet.')}</p>`;
+  if (cues.innerHTML === rows) return;
+  // Keep the same passage in view while someone reads earlier entries.
+  const prior = $('time', cues);
+  const top = prior?.getBoundingClientRect().top;
+  cues.innerHTML = rows;
+  if (prior && cues.scrollTop) {
+    const anchor = $(`time[datetime="${prior.dateTime}"]`, cues);
+    if (anchor) cues.scrollTop += anchor.getBoundingClientRect().top - top;
+  }
+}
+
+function openStream(host, stream, signal, heading) {
+  const keyword = stream.topic === 'poker' ? t('Ривер', 'river') : t('Джекпот', 'jackpot');
+  const question = ask({ id: 'watch', questions: {
+    ru: ['Что прозвучало последним?', keyword], en: ['What was said most recently?', keyword],
+  } });
+  host.innerHTML = `<div class="speech-grid radio"><div>
+    <section class="panel recording">
+      <div class="feed-status">${heading}</div>
+      <h2 tabindex="-1">${esc(stream.channel)}</h2>
+      <div class="speech-links">${link(stream.source, t('Перейти к эфиру', 'Open stream'))}
+        ${link(stream.proof, stream.credit ? 'RSS' : t('Разрешение автора', 'Creator permission'))}</div>
+      ${stream.credit ? `<p class="ask-help">${esc(stream.credit)}</p>
+        <div class="speech-links">${link(stream.audio_source, t('Звук автора', 'Original audio'))}
+          ${link(stream.license_url, stream.license)}</div>` : ''}
+    </section>${question}</div>
+    <section class="panel transcript">
+      <h2>${t('Последние фрагменты', 'Recent passages')}</h2>
+      <p class="ask-help">${t('Автоматическая расшифровка. Время приёма звука указано примерно.',
+        'Automatic transcript. Audio reception times are approximate.')}</p>
+      <div class="cues" tabindex="0" role="region" aria-label="${t('Речь на английском', 'English speech')}"></div>
+    </section></div>`;
+  bindQuestion(host, { signal, endpoint: hostedOrigin + '/v1/ask',
+    scope: { domain: 'watch', stream_id: stream.id, mature: true },
+    render: data => liveAnswer(data, { stream }) });
+  return segments => showPassages($('.cues', host), segments);
 }
 
 function radio(host, signal) {
@@ -233,17 +282,6 @@ function radio(host, signal) {
     offline: unavailable,
   };
   let expiry, videoExpiry, pending = false;
-  function showPassages(rows) {
-    if (cues.innerHTML === rows) return;
-    // Keep the same passage in view while someone reads earlier entries.
-    const prior = $('time', cues);
-    const top = prior?.getBoundingClientRect().top;
-    cues.innerHTML = rows;
-    if (prior && cues.scrollTop) {
-      const anchor = $(`time[datetime="${prior.dateTime}"]`, cues);
-      if (anchor) cues.scrollTop += anchor.getBoundingClientRect().top - top;
-    }
-  }
   function reset() {
     clearTimeout(videoExpiry);
     status.textContent = scope.station ? scope.station + ' · ' + unavailable : unavailable;
@@ -261,22 +299,19 @@ function radio(host, signal) {
       if (signal.aborted) return;
       if (!['WWG98', 'WWF83', 'WXM99'].includes(station) || !Object.hasOwn(statuses, state)) throw Error();
       const latest = Date.parse(segments.at(-1)?.end_at);
-      const rows = segments.reverse().map(doc =>
-        `<div>${timestamp(doc)}<p lang="en">${esc(doc.text)}</p></div>`,
-      ).join('') || `<p class="empty">${t('Пока нет фрагментов.', 'No passages yet.')}</p>`;
       if (!scope.station) {
         question.innerHTML = ask({ id: 'live', questions: {
           ru: ['Что прозвучало последним?', 'Что говорили про ветер?'],
           en: ['What was said most recently?', 'What did they say about wind?'],
         } });
         bindQuestion(question, { signal, endpoint: hostedOrigin + '/v1/ask', scope,
-          render: data => radioAnswer(data, scope.station) });
+          render: data => liveAnswer(data, scope) });
       } else if (scope.station !== station) {
         $('#speech-question', host).dispatchEvent(new Event('input'));
         cues.scrollTop = 0;
       }
       scope.station = station;
-      showPassages(rows);
+      showPassages(cues, segments);
       $('.transcript small', host).textContent = num(segments.length);
       const now = Date.now(), checked = Date.parse(youtube?.checked_at);
       const fresh = (time, ttl) => time <= now + 30000 && now - time < ttl;
@@ -308,13 +343,17 @@ function radio(host, signal) {
 }
 
 export function speech(id) {
+  const monitoring = id === 'watch';
   const live = id === 'live';
   const wpt = id === 'wpt';
   const mature = wpt || id === 'casino';
   const key = mature ? id : 'godot';
   const controller = new AbortController();
   const { signal } = controller;
-  main.innerHTML = title(speechLabel, live ? t(
+  main.innerHTML = title(speechLabel, monitoring ? t(
+    'Ищем трансляции покера и казино на YouTube и Kick, для которых авторы разрешили распознавание речи.',
+    'Check which poker and casino streams on YouTube and Kick have permission for speech recognition.',
+  ) : live ? t(
     'Распознаём звук радиостанции, которая также вещает на YouTube. Аудио не сохраняем.',
     'We transcribe a radio feed also broadcast on YouTube. Audio is not archived.',
   ) : wpt ? t(
@@ -325,10 +364,11 @@ export function speech(id) {
     'Choose a recording and select a timestamp to hear the original passage.',
   ), `<a class="source" href="#live">${ico('left')}${t('К эфирам', 'Back to streams')}</a>`) +
     `<div class="providers speech-tabs">
-      <a class="primary" href="#speech" ${live || mature ? '' : 'aria-current="page"'}>GodotFest</a>
+      <a class="primary" href="#speech" ${monitoring || live || mature ? '' : 'aria-current="page"'}>GodotFest</a>
       <a class="primary" href="#speech/wpt" ${wpt ? 'aria-current="page"' : ''}>${wptLabel}</a>
       <a class="primary" href="#speech/casino" ${id === 'casino' ? 'aria-current="page"' : ''}>${t('Игры для казино', 'Casino games')} · 18+</a>
       <a class="primary" href="#speech/live" ${live ? 'aria-current="page"' : ''}>${ico('live', 16)}${t('Радио NOAA', 'NOAA Radio')}</a>
+      <a class="primary" href="#speech/watch" ${monitoring ? 'aria-current="page"' : ''}>${ico('pipeline', 16)}${watchLabel}</a>
     </div><div id="speech"></div>`;
   const host = $('#speech');
   async function open() {
@@ -347,10 +387,11 @@ export function speech(id) {
       $('button', host).onclick = open;
     }
   }
-  if (live) {
-    if (hostedEngine) radio(host, signal);
-    else host.innerHTML = `<p class="note">${t('Радио доступно в', 'Radio is available in the')}
-      ${link(`https://troyanoff97.github.io/riverscope-engine/?lang=${lang}#speech/live`, t('публичной версии', 'public version'))}.</p>`;
+  if (monitoring || live) {
+    if (!hostedEngine) host.innerHTML = `<p class="note">${t('Откройте раздел в', 'Open this section in the')}
+      ${link(`https://troyanoff97.github.io/riverscope-engine/?lang=${lang}#speech/${id}`, t('публичной версии', 'public version'))}.</p>`;
+    else if (monitoring) watch(host, signal, openStream);
+    else radio(host, signal);
   } else if (mature) {
     host.innerHTML = `<div class="age-prompt panel"><p>${wpt ? t(
       'Архив WPT Rolling Thunder 2018 доступен с 18 лет. После подтверждения браузер загрузит видео с Wikimedia Commons.',

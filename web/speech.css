@@ -206,3 +206,71 @@
     top: 12px;
   }
 }
+.watch .recording h2 {
+  margin: 0 0 12px;
+}
+.watch .recording p {
+  line-height: 1.65;
+}
+.watch .box-title {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+#watch-checked {
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.watch th small {
+  color: var(--muted);
+  margin-left: 6px;
+  font-size: 13px;
+}
+.watch td small {
+  display: block;
+  color: #ffc686;
+}
+.watch td:nth-child(4) {
+  color: var(--lime);
+}
+#watch-status {
+  flex-basis: 100%;
+  color: var(--lime);
+}
+#watch-status.warning {
+  color: #ffc686;
+}
+.watch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.watch-actions a {
+  display: inline-flex;
+  align-items: center;
+}
+.watch-actions button {
+  background: var(--lime);
+  color: var(--bg);
+}
+@media (max-width: 1150px) {
+  .actions:has(#speech-link) {
+    flex-wrap: wrap;
+  }
+  .watch th small {
+    display: block;
+    margin-left: 0;
+  }
+  .watch :is(th, td) {
+    padding: 12px 6px;
+    font-size: 12px;
+  }
+  .watch th:first-child {
+    padding-left: 14px;
+  }
+  .watch :is(th, td):last-child {
+    padding-right: 14px;
+  }
+}

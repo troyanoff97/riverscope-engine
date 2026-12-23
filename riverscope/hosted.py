@@ -15,11 +15,12 @@ import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import inference, preview, radio, speech, streams
+from . import inference, preview, radio, speech, streams, watch
 
 EXPORTS = Path(__file__).resolve().parents[1] / "web" / "data"
 MODEL = "Qwen2.5 0.5B"
 transcript = radio.Transcript()
+watcher = watch.Monitor()
 PERIODS = {"kick": 300, "youtube": 300}
 PAIRS = [(p, t) for p in PERIODS for t in ("cs2", "poker", "casino")]
 locks = {pair: threading.Lock() for pair in PAIRS}
@@ -28,10 +29,16 @@ last_cycle = None
 logger = logging.getLogger("uvicorn.error")
 
 
+class SpeechAccess(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    mature: bool = Field(strict=True)
+
+
 class Question(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     question: str = Field(min_length=2, max_length=180)
-    domain: Literal["all", "streams", "archive", "speech", "radio"] = "all"
+    domain: Literal["all", "streams", "archive", "speech", "radio", "watch"] = "all"
+    stream_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{24}$")
     station: radio.Station | None = None
     recording: speech.Recording | None = None
     provider: streams.Provider | None = None
@@ -45,7 +52,9 @@ class Question(BaseModel):
             raise ValueError("Choose a recording for speech questions only")
         if (self.domain == "radio") != (self.station is not None):
             raise ValueError("Choose a receiver for radio questions only")
-        if (self.recording or self.station) and (self.topic or self.provider):
+        if (self.domain == "watch") != (self.stream_id is not None):
+            raise ValueError("Choose a current stream for watch questions only")
+        if (self.recording or self.station or self.stream_id) and (self.topic or self.provider):
             raise ValueError("Transcripts are scoped to a single source")
         return self
 
@@ -97,12 +106,19 @@ async def lifespan(_):
     worker.start()
     if model := os.getenv("RIVERSCOPE_RADIO_MODEL"):
         threading.Thread(
-            target=radio.listen, args=(stop, model, streams.COLLECTORS["local"], transcript), daemon=True
+            target=watcher.run, args=(stop, streams.COLLECTORS["local"], model), daemon=True
+        ).start()
+        threading.Thread(
+            target=radio.listen,
+            args=(stop, model, streams.COLLECTORS["local"], transcript),
+            daemon=True,
         ).start()
     try:
         yield
     finally:
         stop.set()
+        watcher.wake.set()
+        watcher.changed.set()
 
 
 app = FastAPI(lifespan=lifespan, openapi_url=None)
@@ -121,6 +137,16 @@ def radio_feed():
     return transcript.snapshot()
 
 
+@app.get("/v1/watch")
+def status():
+    return watcher.snapshot()
+
+
+@app.post("/v1/watch/speech")
+def live_speech(access: SpeechAccess):
+    return watcher.speech(access.mature)
+
+
 @app.get("/v1/index")
 def index():
     return {
@@ -135,11 +161,14 @@ def index():
 @app.post("/v1/refresh")
 def refresh():
     failed = cycle(force=True)
+    watcher.wake.set()
     return {**index(), "failed": failed}
 
 
 def retrieve(body):
     q = body.question
+    if body.domain == "watch":
+        return watcher.search(body.stream_id, q) if body.mature else []
     if body.domain == "radio":
         return transcript.search(body.station, q)
     if body.domain == "speech":
@@ -170,7 +199,7 @@ def retrieve(body):
 def answer(body, docs):
     if not docs:
         return {"mode": "no evidence", "answer": "", "sources": []}
-    if body.domain in ("speech", "radio"):
+    if body.domain in ("speech", "radio", "watch"):
         return speech.answer(body, docs)
     if "provider" in docs[0]:
         candidates = [d for d in docs if d["provider"] == docs[0]["provider"]]
@@ -200,4 +229,9 @@ def answer(body, docs):
 def ask(body: Question):
     start = time.monotonic()
     result = answer(body, retrieve(body))
+    if body.domain == "watch" and result["sources"]:
+        # Expiration or revocation can occur while the model is generating.
+        valid = {cue["id"] for cue in watcher.speech(body.mature)["segments"]}
+        if any(source["id"] not in valid for source in result["sources"]):
+            result = answer(body, [])
     return {**result, "model": MODEL, "elapsed_ms": round((time.monotonic() - start) * 1000)}

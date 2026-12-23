@@ -55,12 +55,17 @@ class Feed(BaseModel):
 
 def fetch(selection: Selection, *, background=False):
     origin = COLLECTORS[os.getenv("RIVERSCOPE_COLLECTOR", "local")]
+    raw = read_feed(origin, f"/v1/live/{selection.provider}", selection.topic, background=background)
+    return Feed.model_validate_json(raw)
+
+
+def read_feed(origin, path, topic, *, background):
     with (
         httpx.Client(timeout=httpx.Timeout(65, connect=5), trust_env=False) as client,
         client.stream(
             "GET",
-            f"{origin}/v1/live/{selection.provider}",
-            params={"topic": selection.topic},
+            origin + path,
+            params={"topic": topic},
             headers={"X-RiverScope-Sync": "1"} if background else {},
         ) as response,
     ):
@@ -78,7 +83,7 @@ def fetch(selection: Selection, *, background=False):
             ):
                 raise FeedUnavailable(error["error"])
         response.raise_for_status()
-    return Feed.model_validate_json(raw)
+    return raw
 
 
 class FeedUnavailable(ValueError):

@@ -8,6 +8,7 @@ import threading
 import time
 from contextlib import closing
 from datetime import UTC, datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal, get_args
 
@@ -60,44 +61,81 @@ RECENT = set(_RECENT.split())
 IGNORE = RECENT | set(_FILLER.split())
 
 
-def query(question):
+def query(question, glossary=WEATHER):
     tokens = speech.tokens(question)
     recent = bool(RECENT.intersection(tokens))
     terms = speech.terms(" ".join(t for t in tokens if t not in IGNORE))
-    keys = {next((v for k, v in WEATHER.items() if t.startswith(k)), t) for t in terms}
+    keys = {next((v for k, v in glossary.items() if t.startswith(k)), t) for t in terms}
     return recent, keys
 
 
-class Transcript:
+class Window:
+    """One ephemeral FTS window per independent audio source."""
+
     def __init__(self):
-        self.lock = threading.Lock()
-        self.station = STATIONS[0]
-        self.status = "offline"
-        self.youtube = None
+        self.lock = threading.RLock()
         self.db = sqlite3.connect(":memory:", isolation_level=None, check_same_thread=False)
         self.db.execute("CREATE VIRTUAL TABLE cues USING fts5(text, start UNINDEXED, end UNINDEXED)")
 
-    def tune(self, station, youtube):
-        if station not in STATIONS:
-            raise ValueError("Unknown receiver")
+    def clear(self):
         with self.lock:
-            if station != self.station:
-                self.db.execute("DELETE FROM cues")
-                self.station = station
-                self.status = "warming"
-            self.youtube = youtube
+            self.db.execute("DELETE FROM cues")
 
     def publish(self, text, start, end):
         with self.lock:
             self._expire()
             if text.strip():
                 self.db.execute("INSERT INTO cues VALUES (?,?,?)", (text.strip()[:480], start, end))
+
+    def _expire(self):
+        self.db.execute("DELETE FROM cues WHERE end <= ?", (time.time() - RETENTION,))
+
+    def rows(self, question=None, glossary=WEATHER):
+        with self.lock:
+            self._expire()
+            if question is None:
+                return self.db.execute("SELECT * FROM cues ORDER BY rowid").fetchall()
+            recent, keys = query(question, glossary)
+            if keys:
+                match = " AND ".join(f'"{key}"*' for key in sorted(keys))
+                rows = self.db.execute(
+                    "SELECT * FROM cues WHERE cues MATCH ? ORDER BY rowid DESC LIMIT 3", (match,)
+                )
+            elif recent:
+                rows = self.db.execute("SELECT * FROM cues ORDER BY rowid DESC LIMIT 1")
+            else:
+                return []
+            return rows.fetchall()
+
+
+class Transcript(Window):
+    def __init__(self):
+        super().__init__()
+        self.station = STATIONS[0]
+        self.status = "offline"
+        self.youtube = None
+
+    def tune(self, station, youtube):
+        if station not in STATIONS:
+            raise ValueError("Unknown receiver")
+        with self.lock:
+            if station != self.station:
+                self.clear()
+                self.station = station
+                self.status = "warming"
+            self.youtube = youtube
+
+    def publish(self, text, start, end):
+        with self.lock:
+            super().publish(text, start, end)
             self.status = "listening"
 
     def _expire(self):
-        now = time.time()
-        self.db.execute("DELETE FROM cues WHERE end <= ?", (now - RETENTION,))
-        if self.youtube and now - datetime.fromisoformat(self.youtube["checked_at"]).timestamp() >= 300:
+        super()._expire()
+        if (
+            self.youtube
+            and time.time() - datetime.fromisoformat(self.youtube["checked_at"]).timestamp() >= 300
+        ):
             self.youtube = None
 
     def _cue(self, text, start, end):
@@ -110,8 +148,7 @@ class Transcript:
 
     def snapshot(self):
         with self.lock:
-            self._expire()
-            rows = self.db.execute("SELECT * FROM cues ORDER BY rowid")
+            rows = self.rows()
             return {
                 "station": self.station,
                 "status": self.status,
@@ -120,20 +157,10 @@ class Transcript:
             }
 
     def search(self, station, question):
-        recent, keys = query(question)
         with self.lock:
-            self._expire()
             if station != self.station:
                 return []
-            if keys:
-                match = " AND ".join(f'"{key}"*' for key in sorted(keys))
-                rows = self.db.execute(
-                    "SELECT * FROM cues WHERE cues MATCH ? ORDER BY rowid DESC LIMIT 3", (match,)
-                )
-            elif recent:
-                rows = self.db.execute("SELECT * FROM cues ORDER BY rowid DESC LIMIT 1")
-            else:
-                return []
+            rows = self.rows(question)
             source = f"https://bemidjiwx.org/youtube-livestreams.php#{station.lower()}"
             docs = []
             for text, start, end in rows:
@@ -176,6 +203,11 @@ def verified(collector):
         return {}
 
 
+# Retain one model while each connection owns its own streaming decoder state.
+_decode = threading.Lock()
+
+
+@lru_cache(maxsize=1)
 def recognizer(model):
     import sherpa_onnx
 
@@ -191,8 +223,6 @@ def recognizer(model):
 
 
 def audio(station):
-    import miniaudio
-
     if station not in STATIONS:
         raise ValueError("Unknown receiver")
     with closing(http.client.HTTPSConnection("wxr.bemidjiwx.org", timeout=20)) as conn:
@@ -201,18 +231,24 @@ def audio(station):
             if response.status != 200 or response.headers.get_content_type() != "audio/mpeg":
                 raise OSError("Receiver unavailable")
 
-            class Source(miniaudio.StreamableSource):
-                def read(self, n):
-                    return response.read(n)
+            yield from decode_mp3(response)
 
-            yield from miniaudio.stream_any(
-                Source(),
-                source_format=miniaudio.FileFormat.MP3,
-                output_format=miniaudio.SampleFormat.FLOAT32,
-                nchannels=1,
-                sample_rate=RATE,
-                frames_to_read=RATE,
-            )
+
+def decode_mp3(response):
+    import miniaudio
+
+    class Source(miniaudio.StreamableSource):
+        def read(self, n):
+            return response.read(n)
+
+    yield from miniaudio.stream_any(
+        Source(),
+        source_format=miniaudio.FileFormat.MP3,
+        output_format=miniaudio.SampleFormat.FLOAT32,
+        nchannels=1,
+        sample_rate=RATE,
+        frames_to_read=RATE,
+    )
 
 
 def complete_words(tokens, timestamps, pending, duration):
@@ -247,7 +283,8 @@ def transcribe(rec, frames, stop):
             estimate = time.time() - elapsed / RATE
             origin = min(origin, estimate) if origin is not None else estimate
         while rec.is_ready(stream):
-            rec.decode_stream(stream)
+            with _decode:
+                rec.decode_stream(stream)
         if elapsed >= WINDOW * RATE:
             duration = elapsed / RATE
             now = time.time()

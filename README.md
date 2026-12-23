@@ -15,6 +15,10 @@ Pick **Кто сейчас в эфире?** for Kick or **Покажи посл�
 
 ## Ask about spoken words
 
+[**Live poker and casino monitor**](https://troyanoff97.github.io/riverscope-engine/#speech/watch) · [Permission formats, API and limits](docs/watch.md) · [Latest scan](https://riverscope-collector.onrender.com/v1/watch)
+
+The worker checks public Kick and YouTube listings, follows a linked Podcasting 2.0 feed or explicit permission, and transcribes an eligible broadcaster's own MP3 automatically. One English game stream can be active at a time. Confirm 18+ and ask **Что прозвучало последним?** for a UTC citation. With no eligible source, the page shows actual scan counts and a separate archive demo.
+
 [**WPT Rolling Thunder · 18+**](https://troyanoff97.github.io/riverscope-engine/#speech/wpt) — Ask **Кто собрал стрит на ривере?** and play **02:43** to see the cards. Then try **Когда он сбросил карты?** at **07:04**. This archived excerpt from the real World Poker Tour final table has 51 aligned passages, Russian and English subtitles and links to the matching YouTube moments. See [the recording and its CC BY 3.0 review](https://commons.wikimedia.org/wiki/File:Incredibly_Unbelievable_Fold_on_the_World_Poker_Tour.webm).
 
 [**Live speech with UTC timestamps**](https://troyanoff97.github.io/riverscope-engine/#speech/live) · [Live index](https://riverscope-collector.onrender.com/v1/radio) · [Source and implementation](docs/live-radio.md)
