@@ -27,7 +27,7 @@ Press `/` to search. Try `Rast`, `Mirage 1v3` or `2024-12`. GitHub Pages serves 
 | [PHH v2](docs/poker.md) | 21,616,175 hand histories | 21,615,775 distinct keys, 83 verified WSOP replays and 1,537 replay steps | 280.678 s |
 | [CS2RB](docs/sources.md#counter-strike-2) | 4,768,984 sampled states | 273,053 rounds in 5,725 matches, 2,017 wins from a sampled 1v3, 28 public examples | 17.863 s |
 | [Pennsylvania gaming reports](docs/sources.md#pennsylvania-online-gaming) | 89 months | 267 of 267 category totals agree at PDF precision | 23.890 s |
-| [Open media](docs/sources.md#multimedia) | 56 files | One photographic image, one 75-frame GIF and 54 Ogg effects indexed | 0.900 s |
+| [Open media](docs/sources.md#multimedia) | 56 files | One photographic image, one 75-frame GIF and 54 Ogg effects indexed | 0.869 s |
 
 Timings come from the [exported counters](web/data) on an Apple M1. The poker job averaged about **77,014 records/s** across active ingestion and collision reconciliation. The CS2 job processed about **266,976 states/s** including verification, extraction, indexing and selection. The timers exclude downloading. The separate [5,000 requests/s test](https://github.com/troyanoff97/riverscope-collector#verify-performance-and-recovery) used synthetic pages on localhost and measured HTTP and JSON decoding.
 
