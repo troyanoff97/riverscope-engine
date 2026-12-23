@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!web/
+!web/**
+!riverscope/
+!riverscope/**
+**/__pycache__/
+web/data/youtube-*.json

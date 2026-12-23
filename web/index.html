@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0d100f" />
+    <title>RiverScope · Poker replay</title>
+    <meta
+      name="description"
+      content="Explore WSOP hand histories, CS2 clutch rounds and public gaming reports. Follow each result back to the data."
+    />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="explore.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap header-row">
+        <a class="brand" href="#poker"
+          ><img src="assets/mark.svg" width="35" height="35" alt="" />RiverScope</a
+        >
+        <nav aria-label="Explore"></nav>
+        <div class="tools">
+          <button id="search" aria-label="Search archive" title="Search archive (/)"></button>
+          <a
+            class="icon"
+            id="github"
+            aria-label="Source code on GitHub"
+            title="GitHub"
+            href="https://github.com/troyanoff97/riverscope-engine"
+          ></a>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="wrap" tabindex="-1"><p role="status">Opening the archive…</p></main>
+    <footer class="wrap">
+      <span>RiverScope <span class="muted">/</span> Data explorer</span
+      ><a href="#sources">Sources &amp; privacy</a
+      ><a href="https://github.com/troyanoff97/riverscope-collector">Go collector ↗</a
+      ><a href="https://github.com/troyanoff97/riverscope-engine">Python engine ↗</a>
+    </footer>
+    <dialog id="finder" aria-label="Search archive">
+      <form id="lookup">
+        <div id="searchbar">
+          <input
+            aria-label="Search poker, esports and casino reports"
+            placeholder="Search hands, players, maps or months…"
+            maxlength="160"
+            autocomplete="off"
+            type="search"
+          /><button class="close icon" type="button" aria-label="Close search">×</button>
+        </div>
+      </form>
+      <div id="results"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

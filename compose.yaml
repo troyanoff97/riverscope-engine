@@ -1,0 +1,49 @@
+services:
+  collector:
+    build: ../riverscope-collector
+    environment:
+      - TWITCH_CLIENT_ID
+      - TWITCH_CLIENT_SECRET
+      - KICK_CLIENT_ID
+      - KICK_CLIENT_SECRET
+      - YOUTUBE_API_KEY
+    ports: ["127.0.0.1:8080:8080"]
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: riverscope
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: riverscope
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U riverscope"]
+      interval: 3s
+      timeout: 3s
+      retries: 12
+    volumes:
+      - ledger:/var/lib/postgresql/data
+  engine:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ${RIVERSCOPE_DATA:-./data}:/app/data:ro
+    environment:
+      DATABASE_URL: "host=postgres dbname=riverscope user=riverscope"
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      LOCAL_LLM_URL: ${LOCAL_LLM_URL:-}
+    command:
+      - sh
+      - -ec
+      - |
+        python -m riverscope.ledger --stats web/data
+        exec uvicorn riverscope.api:app --host 0.0.0.0 --port 8000
+  llm:
+    profiles: [model]
+    image: ghcr.io/ggml-org/llama.cpp:server
+    volumes:
+      - ./models:/models:ro
+    command: ["-m","/models/small.gguf","--alias","local","--host","0.0.0.0","--port","8081","-c","3072","-np","1"]
+volumes:
+  ledger:

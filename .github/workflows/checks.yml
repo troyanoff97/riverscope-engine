@@ -1,0 +1,34 @@
+name: Engine checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: riverscope
+          POSTGRES_PASSWORD: localtest
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U riverscope" --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check riverscope tests
+      - run: python -m pytest -q
+        env:
+          RIVERSCOPE_TEST_DSN: postgresql://riverscope:localtest@127.0.0.1:5432/riverscope
+      - run: for script in web/*.js; do node --check "$script"; done
+      - run: |
+          docker build -t riverscope-engine .
+          docker run -d --name engine -p 127.0.0.1:8000:8000 riverscope-engine
+          trap 'docker rm -f engine' EXIT
+          curl -fsS --retry 10 --retry-delay 2 --retry-connrefused http://127.0.0.1:8000/api/health | grep -q '"status":"ok"'
